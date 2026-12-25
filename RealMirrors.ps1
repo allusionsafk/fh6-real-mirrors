@@ -9,14 +9,15 @@ New files go in "mediapc" (loose files for mirrors, a whole package for cars wit
   .\RealMirrors.ps1 Install            build and install for every car (replaces an earlier install of this mod)
   .\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24
   .\RealMirrors.ps1 Install -NoCabin   mirrors only (-OnlyCabin: cabin only)
+  .\RealMirrors.ps1 Install -NoRearView -KeepWindows   leave the centre mirror and the side window glass as they are
   .\RealMirrors.ps1 Install -CabinCar FER_F50_95   full cabin in these cars only
   .\RealMirrors.ps1 Check              compare every installed file with the record made at install
   .\RealMirrors.ps1 Undo               remove exactly the files this tool installed
 #>
 param([ValidateSet('Preview', 'Install', 'Check', 'Undo')][string]$Action = 'Preview', [string]$Game, [string[]]$Car, [ValidateSet('All', 'Side', 'Centre')][string]$Mirrors = 'Side',
-    [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.15, [double]$SidePitch = -1.5, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 1, [int]$KeepFreeGB = 5, [switch]$NoCabin, [string[]]$CabinCar, [switch]$OnlyCabin,
+    [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.12, [double]$SidePitch = 0, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 1, [int]$KeepFreeGB = 5, [switch]$NoCabin, [string[]]$CabinCar, [switch]$OnlyCabin, [switch]$NoRearView, [switch]$KeepWindows,
     [switch]$Friendly) # Friendly = started by double-click: short messages, and a folder window if the game is not found
-$ErrorActionPreference = 'Stop'; $version = '0.4.2'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
+$ErrorActionPreference = 'Stop'; $version = '0.5.0'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
 function Test-Game([string]$p) { $p -and (Test-Path -LiteralPath (Join-Path $p $exe)) -and (Test-Path -LiteralPath (Join-Path $p 'media\Cars')) }
 function Find-Game {
     if (Test-Path -LiteralPath $remember) { $p = (Get-Content -LiteralPath $remember -TotalCount 1 -Encoding UTF8); if (Test-Game $p) { return $p } }
@@ -76,7 +77,8 @@ $write = $Action -eq 'Install'
 # The builder is only needed from here on; Check and Uninstall work without it.
 if (-not ('RealMirrors.Batch' -as [type])) { if ($PSVersionTable.PSVersion.Major -ge 6) { Add-Type -Path "$PSScriptRoot\MirrorCore.cs" } else { Add-Type -Path "$PSScriptRoot\MirrorCore.cs" -ReferencedAssemblies System.Core, System.IO.Compression, System.IO.Compression.FileSystem } }
 if (-not $write -and (Get-Record)) { 'Real Mirrors is installed, so this only counts parts it does not already have. Use Check to look at the install.' }
-$o = New-Object RealMirrors.Options; $o.OuterRadius = $SideRadius; $o.OuterCarShare = $OwnCarShare; $o.OuterPitch = $SidePitch; $o.Seat = $Seat; $o.EyeUp = $EyeUp; $o.EyeForward = $EyeForward; $o.Tint = $Brightness; $o.LoadLight("$PSScriptRoot\light-spots.csv"); $o.LoadParts("$PSScriptRoot\cabin-parts.csv", [string[]]@($CabinCar | ForEach-Object { $_ -split ',' } | Where-Object { $_ })); $o.Cabin = -not $NoCabin; $o.Glass = -not $OnlyCabin
+$o = New-Object RealMirrors.Options; $o.OuterRadius = $SideRadius; $o.OuterCarShare = $OwnCarShare; $o.OuterPitch = $SidePitch; $o.Seat = $Seat; $o.EyeUp = $EyeUp; $o.EyeForward = $EyeForward; $o.Tint = $Brightness; $o.LoadLight("$PSScriptRoot\light-spots.csv"); if (Test-Path -LiteralPath "$PSScriptRoot\mirror-aim.csv") { $o.LoadAim("$PSScriptRoot\mirror-aim.csv") }; $o.LoadParts("$PSScriptRoot\cabin-parts.csv", [string[]]@($CabinCar | ForEach-Object { $_ -split ',' } | Where-Object { $_ })); $o.Cabin = -not $NoCabin; $o.Glass = -not $OnlyCabin
+if (-not $OnlyCabin -and -not $NoRearView -and $Mirrors -eq 'Side') { $o.Rear = [RealMirrors.Rear]::Load("$PSScriptRoot\rear-view.bin") }; if (-not $OnlyCabin -and -not $KeepWindows) { $o.Window = [float[]](0.70, 0.76, 0.74) }
 $Car = @($Car | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); $zips = @(Get-ChildItem -LiteralPath "$Game\media\Cars" -Filter *.zip | Where-Object { -not $Car.Count -or $_.BaseName -in $Car })
 if (-not $zips.Count) { throw 'No matching cars. Nothing was changed.' }
 if ($write) {
@@ -91,7 +93,7 @@ function Invoke-Batch($want, $text) {
     while (-not $r.Finished) { Write-Progress -Activity 'Real Mirrors' -Status "$text ($($r.Done) of $($r.Total) cars)" -PercentComplete (100 * $r.Done / [Math]::Max(1, $r.Total)); Start-Sleep -Milliseconds 150 }
     Write-Progress -Activity 'Real Mirrors' -Completed; $r
 }
-if ($write) { 'Building mirrors from your own game files. This takes about half a minute...' }
+if ($write) { 'Building mirrors and cabins from your own game files. This takes one to two minutes...' }
 $plan = Invoke-Batch $null 'Measuring mirrors'; $files = @($plan.Files); $notes = @($plan.Notes)
 if ($write -and $files.Count) {
     $need = ($files | Measure-Object Bytes -Sum).Sum; if ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Game))).AvailableFreeSpace -lt $need + $KeepFreeGB * 1GB) { throw "Not enough free space: this needs $([math]::Round($need / 1GB, 1)) GB and leaves at least $KeepFreeGB GB free. Nothing was installed." }
@@ -101,8 +103,8 @@ if ($write -and $files.Count) {
     $want = @{}; foreach ($f in $files) { $want[$f.Path] = $f.Sha256 }; $made = Invoke-Batch $want 'Installing'; $bad = @(Get-Wrong $list)
     if ($bad.Count) { throw "$($bad.Count) files did not install correctly ($($bad[0])). $(@($made.Notes)[0]) Run Uninstall, then try again." }
 }
-$cars = @($files | ForEach-Object { $_.Path.Split('\')[0] } | Select-Object -Unique).Count; $mb = [math]::Round(($files | Measure-Object Bytes -Sum).Sum / 1MB)
-"$(if ($write) { 'Done. Installed' } else { 'Would install' }) $(@($files | Where-Object Mirror -ne 'cabin').Count) mirrors and $(@($files | Where-Object Mirror -eq 'cabin').Count) full cabins for $cars of $($zips.Count) cars ($mb MB)."
+$cars = @($files | Where-Object Mirror -ne 'window' | ForEach-Object { $_.Path.Split('\')[0] -replace '\.zip$' } | Select-Object -Unique).Count; $kinds = @{}; $files | Group-Object Mirror | ForEach-Object { $kinds[$_.Name] = $_.Count }; $sides = @($files | Where-Object Mirror -notin 'cabin', 'rear', 'window').Count; $mb = [math]::Round(($files | Measure-Object Bytes -Sum).Sum / 1MB)
+"$(if ($write) { 'Done. Installed' } else { 'Would install' }) $sides side mirrors, $([int]$kinds['rear']) rear mirrors, $([int]$kinds['cabin']) full cabins (with their own mirrors)$(if ($kinds['window']) { ' and clearer side windows' }) for $cars of $($zips.Count) cars ($mb MB)."
 $skipped = @($zips | Where-Object { $_.BaseName -in $taken } | ForEach-Object { $_.BaseName }); if ($skipped.Count) { "Left alone because another mod replaces the whole car: $($skipped -join ', ')" }
 if ($notes.Count) { if ($Friendly) { "$($notes.Count) parts keep the game's own mirror." } else { "$($notes.Count) parts keep the game's own mirror. First few:"; $notes | Select-Object -First 8 } }
 if ($write) { 'In the game, turn Ray Traced Reflections on (High or better).' }

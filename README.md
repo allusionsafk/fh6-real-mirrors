@@ -1,12 +1,12 @@
 # FH6 Real Mirrors
 
-Side mirrors for Forza Horizon 6's cockpit view that work like mirrors: you see your own car in them. Plus a complete cabin behind you when you look back.
+Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirrors show your own door and the horizon where they should. The centre mirror shows your rear window, pillars and seats around the live view. Plus a complete cabin behind you when you look back.
 
 ![Side mirrors in the game: Audi RS 6 and Ferrari F50](docs/in-game.jpg)
 
 *In the game, on build 6.498.592.0, with ray-traced reflections on. Your own car is in the glass.*
 
-> **Status:** the side mirrors were seen working in two cars, an Audi RS 6 Avant and a Ferrari F50. The other cars are built the same way and checked file by file, not looked at one by one. The full cabins are new in 0.4.2 and not yet seen in the game.
+> **Status:** the side mirrors (before 0.5.0 re-aimed them) were seen working in three cars: Audi RS 6 Avant, Audi RS 4 Avant and Ferrari F50. The other cars are built the same way and checked file by file, not looked at one by one. One full cabin (the RS 6) was tried by a player and reported good. New in 0.5.0 and **not yet seen in the game**: the re-aimed side mirrors, the rear view in the centre mirror and the clearer side windows.
 
 ![Calculated before and after views](docs/before-after-calculated.png)
 
@@ -17,9 +17,15 @@ Side mirrors for Forza Horizon 6's cockpit view that work like mirrors: you see 
 The stock mirrors are screens. One rear camera, which does not include your car, is shown on all of them. This tool changes two things in each car's mirror parts:
 
 1. **The glass.** It swaps the "show the rear camera" material for one of the game's own solid metal materials, set to zero roughness. That surface shows the game's ray-traced reflections, which include your car.
-2. **The aim.** Real glass must be aimed, and most of the modelled glass is not: many mirrors would show only tarmac, sky or the cabin roof. The tool finds the driver's eye position in each car and aims each mirror by changing the direction its surface faces, not its shape. Side mirrors get a gentle convex curve like real ones.
+2. **The aim.** Real glass must be aimed, and most of the modelled glass is not: many mirrors would show only tarmac, sky or the cabin roof. The tool finds the driver's eye position in each car and aims each mirror by changing the direction its surface faces, not its shape. Side mirrors get a gentle convex curve like real ones. Since 0.5.0 the horizon sits in the middle of the glass and your own car takes about a tenth of it, checked by tracing the view in every car (`mirror-aim.csv`).
 
-The centre mirror keeps the game's own rear camera unless you ask for `-Mirrors All`, which is experimental.
+### Centre mirror
+
+The game shows a live rear camera on it, and that camera never sees your own car. The camera stays. A thin dark layer in front of the glass adds what you would see around the rear window: roof edge, pillars, seats, roll bars. The outline is worked out per car by tracing the driver's view through the mirror (`rear-view.bin`), for 535 cars. It does not shift when you move your head. Cars without a rear window, and a few with only a slit, keep the game's mirror.
+
+### Side windows
+
+The game's shared side glass lets 38 to 49% of the light through, with a teal cast. Clear car side glass lets about 70% or more through, so this sets 70, 76 and 74% for red, green and blue. That is my choice, not a measurement, and it assumes the game's glass colour means light let through. Cars with their own tint keep it. `-KeepWindows` leaves this out.
 
 ### Full cabins
 
@@ -37,7 +43,7 @@ The game darkens reflections with a baked shadow map, and mirror glass sits deep
 2. Download the zip and unzip it.
 3. Double-click **Install**. Windows may ask whether to run it, because it came from the internet.
 
-It finds the game by itself, or asks you to choose the folder. It takes about a minute and 230 MB, and needs nothing beyond what Windows 10 or 11 includes.
+It finds the game by itself, or asks you to choose the folder. It takes a few minutes and about 7 GB (about 450 MB without the full cabins), and needs nothing beyond what Windows 10 or 11 includes.
 
 To remove it, double-click **Uninstall**. After a game update, double-click **Install** again.
 
@@ -48,15 +54,16 @@ For more control, use PowerShell in the unzipped folder:
 ```powershell
 .\RealMirrors.ps1 Preview     # counts what would be built, writes nothing
 .\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24     # only some cars
-.\RealMirrors.ps1 Install -NoCabin     # mirrors only; -OnlyCabin for cabins only
+.\RealMirrors.ps1 Install -NoCabin     # no cabins; -OnlyCabin for cabins only
+.\RealMirrors.ps1 Install -NoRearView -KeepWindows     # leave the centre mirror and side windows as they are
 .\RealMirrors.ps1 Check       # compares installed files with the install record
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
 | `-SideRadius` | 1.4 | side mirror curve in metres; smaller shows more, farther away |
-| `-OwnCarShare` | 0.15 | how much of the side mirror is meant for your own car |
-| `-SidePitch` | -1.5 | side mirror tilt in degrees; lower shows more road |
+| `-OwnCarShare` | 0.12 | how much of the side mirror is meant for your own car |
+| `-SidePitch` | 0 | side mirror tilt in degrees; lower shows more road |
 | `-EyeUp`, `-EyeForward` | 0 | move the assumed eye position, in metres, if you use a camera mod |
 | `-Brightness` | 1 (the game's maximum) | how bright the glass is |
 
@@ -68,9 +75,9 @@ Nothing original. It builds from **your own** game files and adds new loose file
 
 ## What is not known
 
-- Whether the full cabins show up. If the game ignores the changed part lists, nothing changes.
-- How the other cars look. Two were seen.
-- Whether rear windows are see-through inside reflections. If they aren't, the centre mirror may show dark glass.
+- How the rear view, the new side aim and the windows look in the game.
+- The driver's eye position was measured from recordings in three cars. The other cars use the average, so their side mirrors can be a few degrees off.
+- How the other cars look. Three were seen.
 - The effect on frame rate.
 
 A screenshot and your car's name in an issue would settle these quickly.

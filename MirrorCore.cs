@@ -53,13 +53,25 @@ public static class Material {
         }
         return r;
     }
+    // Base colour an instance sets for itself, or null.
+    public static float[] Colour(byte[] mat) {
+        var p = Bundle.Read(mat).Single(x => x.Tag == "MTPR"); int o = p.Off + 1; for (int i = 0; i < mat[p.Off]; i++) { uint h = BitConverter.ToUInt32(mat, o + 2); o += 6; o += 1 + 4 * mat[o]; int ty = mat[o]; o += 17;
+            if ((ty == 0 || ty == 1) && (h == 0x53a946b6 || h == 0x44b87fb1 || h == 0x1f0bba20)) return new[] { BitConverter.ToSingle(mat, o), BitConverter.ToSingle(mat, o + 4), BitConverter.ToSingle(mat, o + 8) };
+            if (ty == 6) { int l = mat[o++]; if ((l & 0x80) != 0) l = (l & 0x7f) | (mat[o++] << 7); o += l + 4; } else if (ty == 0 || ty == 1) o += 16; else if (ty == 2 || ty == 3) o += 4; else throw new InvalidDataException("unexpected material setting type " + ty); } return null;
+    }
+    // Side windows: the game's shared glass lets 38-49 % of the light through, with a strong teal cast. Clear car side glass lets about 70 % or more through and is
+    // only faintly green. Changes the one colour in the shared material; cars that set their own tint keep it. The game checks a CRC over the settings.
+    public static byte[] Window(byte[] mat, float[] rgb) {
+        var b = (byte[])mat.Clone(); var p = Bundle.Read(b).Single(x => x.Tag == "MTPR"); int o = p.Off + 1, hits = 0, end = 0; for (int i = 0; i < b[p.Off]; i++) { uint h = BitConverter.ToUInt32(b, o + 2); o += 6; o += 1 + 4 * b[o]; int ty = b[o]; o += 17; if (h == Crc("GlassColorColorParam") && ty == 1) { for (int k = 0; k < 3; k++) Array.Copy(BitConverter.GetBytes(rgb[k]), 0, b, o + 4 * k, 4); hits++; } if (ty == 0 || ty == 1) o += 16; else if (ty == 2 || ty == 3) o += 4; else throw new InvalidDataException("unexpected window material"); end = o; }
+        Func<byte[], uint> sum = d => Crc(d.Skip(p.Off + 1).Take(end - p.Off - 1)); if (hits != 1 || BitConverter.ToUInt32(mat, end) != sum(mat)) throw new InvalidDataException("unexpected window material"); Array.Copy(BitConverter.GetBytes(sum(b)), 0, b, end, 4); return b;
+    }
     public const string Parent = @"Game:\Media\cars\_library\materials\_fmnext\label\label_metallic_ch1.materialbin";
     // The game's own solid metal "label" material, tuned the way the game tunes it on badges, but with zero roughness: a perfect mirror.
     // It is used instead of chrome because chrome needs a fifth texture coordinate that mirror glass does not carry.
     public static byte[] Glass(byte[] instance, byte[] label, float tint) {
         var tex = Textures(label); var m = new MemoryStream(); m.WriteByte(8);
         Par(m, "BaseColorOverrideSwitchBool", "bb0b69d5", "faa033a02fe50c43bc4f98b7f0f83d32", 3, new byte[] { 1, 0, 0, 0 });
-        Par(m, "BaseColor_OverrideColorParam", "8e4a3910", "edeef3ea31af1e4da6eac86f2a4250b7", 1, F(tint, tint, tint, 1));
+        Par(m, "BaseColor_OverrideColorParam", "8e4a3910", "edeef3ea31af1e4da6eac86f2a4250b7", 1, F(0.90f * tint, 0.93f * tint, 0.94f * tint, 1));
         Par(m, "UseMapColorSwichBool", "8c57737f", "99d35787824ab243acda8a723ea6f976", 3, new byte[4]);
         Par(m, "EmissiveSwitchBool", "ac25cd08", "3274cb559bac4f4591d362879cf9f867", 3, new byte[4]);
         Par(m, "Roughness_floatVal", "e3b07ee9", "ddc54b2c30a5f041ab205a6f233a6981", 2, F(0));
@@ -71,9 +83,36 @@ public static class Material {
         return Bundle.Replace(Bundle.Replace(instance, x => x.Tag == "MATI", path), x => x.Tag == "MTPR", m.ToArray());
     }
 }
+// The game's centre mirror shows a live rear camera that never sees the own car. This adds what the driver would see around the rear window: pillars, roof
+// edge, seats. It is a thin dark layer 1.2 mm in front of the glass, open where the windows are. rear-view.bin holds the outline per car (worked out by
+// tracing the driver's view through the mirror); no game geometry is in it. The layer is added to a dark part of the mirror's own housing.
+public class Rear {
+    public int Ny; public V3 C, X, Y, G; public double A0, A1, B0, B1; public bool[] S; public short[] H; public sbyte[] N; public byte[] T; public const int Nx = 128;
+    public static Dictionary<string, Rear> Load(string file) {
+        var r = new Dictionary<string, Rear>(); using (var f = new BinaryReader(new GZipStream(File.OpenRead(file), CompressionMode.Decompress), Encoding.UTF8)) {
+            if (f.ReadInt32() != 0x31565252) throw new InvalidDataException("rear-view.bin is damaged"); int n = f.ReadInt32();
+            for (int i = 0; i < n; i++) { string key = Encoding.UTF8.GetString(f.ReadBytes(f.ReadUInt16())); var q = new Rear { Ny = f.ReadByte() }; Func<V3> v = () => new V3(f.ReadSingle(), f.ReadSingle(), f.ReadSingle()); q.C = v(); q.X = v(); q.Y = v(); q.G = v(); q.A0 = f.ReadSingle(); q.A1 = f.ReadSingle(); q.B0 = f.ReadSingle(); q.B1 = f.ReadSingle();
+                int c = (Nx + 1) * (q.Ny + 1); q.S = f.ReadBytes(c).Select(x => x != 0).ToArray(); q.H = Enumerable.Range(0, c).Select(k => f.ReadInt16()).ToArray(); q.N = f.ReadBytes(3 * c).Select(x => (sbyte)x).ToArray(); q.T = f.ReadBytes(f.ReadInt32()); r[key] = q; }
+        } return r;
+    }
+    // Points, surface directions and triangles (counter-clockwise seen from the driver) of the layer: marching squares over the outline grid.
+    public void Mesh(List<V3> P, List<V3> D, List<int> I) {
+        int w = Nx + 1, h = Ny + 1; var at = new int[w * h]; var ex = new int[w * h]; var ey = new int[w * h]; int t = 0;
+        Func<int, int, V3> pos = (i, j) => C + X * (A0 + (A1 - A0) * j / Nx) + Y * (B0 + (B1 - B0) * i / Ny) + G * (H[i * w + j] * 2e-5 + 0.0012); Func<int, V3> dir = k => new V3(N[3 * k], N[3 * k + 1], N[3 * k + 2]).Unit;
+        for (int k = 0; k < w * h; k++) if (S[k]) { at[k] = P.Count; P.Add(pos(k / w, k % w)); D.Add(dir(k)); }
+        for (int i = 0; i < h; i++) for (int j = 0; j < Nx; j++) { int k = i * w + j; if (S[k] == S[k + 1]) continue; double f = T[t++] / 255.0; ex[k] = P.Count; P.Add(pos(i, j) * (1 - f) + pos(i, j + 1) * f); D.Add(dir(S[k] ? k : k + 1)); }
+        for (int i = 0; i < Ny; i++) for (int j = 0; j < w; j++) { int k = i * w + j; if (S[k] == S[k + w]) continue; double f = T[t++] / 255.0; ey[k] = P.Count; P.Add(pos(i, j) * (1 - f) + pos(i + 1, j) * f); D.Add(dir(S[k] ? k : k + w)); }
+        if (t != T.Length) throw new InvalidDataException("rear-view.bin does not fit");
+        for (int i = 0; i < Ny; i++) for (int j = 0; j < Nx; j++) { int k = i * w + j; var c = new[] { k, k + 1, k + w + 1, k + w }; var e = new[] { ex[k], ey[k + 1], ex[k + w], ey[k] }; var poly = new List<int>(); for (int q = 0; q < 4; q++) { if (S[c[q]]) poly.Add(at[c[q]]); if (S[c[q]] != S[c[(q + 1) % 4]]) poly.Add(e[q]); } for (int q = 2; q < poly.Count; q++) { I.Add(poly[0]); I.Add(poly[q - 1]); I.Add(poly[q]); } }
+    }
+}
 public class Result { public string Car, Entry, Mirror, Note; public double Turn, Fov; public byte[] Data; public uint Crc; }
 public class Options { public bool Cabin = true, Glass = true; public HashSet<string> Parts = new HashSet<string>(); public void LoadParts(string f, string[] cars) { foreach (var l in File.ReadAllLines(f).Skip(1)) if (l.Length > 0 && (cars == null || cars.Length == 0 || cars.Contains(l.Split(',')[0], StringComparer.OrdinalIgnoreCase))) Parts.Add(l.Trim()); }
-    public double OuterRadius = 1.4, OuterCarShare = 0.15, OuterPitch = -1.5, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 1f; public string Seat = "auto"; public Dictionary<string, float[]> Light = new Dictionary<string, float[]>();
+    public double OuterRadius = 1.4, OuterCarShare = 0.12, OuterPitch = 0, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 1f; public string Seat = "auto"; public Dictionary<string, Rear> Rear; public float[] Window; /* side window colour, null = leave alone */ public Dictionary<string, float[]> Light = new Dictionary<string, float[]>();
+    // The game's driver camera is not at the seat point: measured in recordings it sits 4 cm higher and 2-15 cm further back.
+    public double[] EyeShift = { 0.04, -0.12 }; public Dictionary<string, double[]> Eyes = new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase) { { "AUD_RS4Avant_18", new[] { 0.05, -0.15 } }, { "AUD_RS6Avant_21", new[] { 0.03, -0.15 } }, { "FER_F50_95", new[] { 0.035, -0.025 } } };
+    // Per mirror: small corrections in degrees (sideways, up), worked out by tracing the view in every car's own shape.
+    public Dictionary<string, double[]> Aim = new Dictionary<string, double[]>(); public void LoadAim(string file) { foreach (var l in File.ReadLines(file).Skip(1)) { var c = l.Split(','); if (c.Length >= 3) Aim[c[0]] = new[] { double.Parse(c[1], CultureInfo.InvariantCulture), double.Parse(c[2], CultureInfo.InvariantCulture) }; } }
     public void LoadLight(string file) { foreach (var l in File.ReadLines(file)) { var c = l.Split(','); if (l.StartsWith("#") || c.Length < 3) continue; Light[c[0]] = new[] { float.Parse(c[1], CultureInfo.InvariantCulture), float.Parse(c[2], CultureInfo.InvariantCulture) }; } } }
 public static class Car {
     static readonly Regex Glass = new Regex(@"_fmnext\\specialcase\\mirror_(left|right|center)\.materialbin", RegexOptions.IgnoreCase);
@@ -98,6 +137,37 @@ public static class Car {
             for (int c = 0; c < 8; c++) { var p = Fwd(new V3(f[(c & 1) * 3], f[1 + (c >> 1 & 1) * 3], f[2 + (c >> 2) * 3]), W, 1); lo = new V3(Math.Min(lo.X, p.X), Math.Min(lo.Y, p.Y), Math.Min(lo.Z, p.Z)); hi = new V3(Math.Max(hi.X, p.X), Math.Max(hi.Y, p.Y), Math.Max(hi.Z, p.Z)); any = true; } }
         return any;
     }
+    // How well a housing part suits the layer: plain, dark, colourless surfaces first. 99 = unusable (glass, print, bright or shiny).
+    static double Suits(byte[] b, Blob mat) {
+        var t = Encoding.GetEncoding(28591).GetString(b, mat.Off, mat.Size).ToLowerInvariant(); var m = Regex.Match(t, @"([a-z0-9_]+)\.materialbin"); if (!m.Success) return 99; string n = m.Groups[1].Value;
+        double s = n == "plastic" ? 0 : n == "rubber" ? 0.5 : n.StartsWith("leather") || n == "cloth" ? 1 : n == "paintedmetal" ? 1.5 : n == "blackhole" || n == "blackframe" ? 3 : 99; if (s > 90) return s;
+        var inner = new byte[mat.Size]; Array.Copy(b, mat.Off, inner, 0, mat.Size); float[] c; try { c = Material.Colour(inner); } catch (Exception) { return 99; } if (c == null) return s + (s < 3 ? 1.2 : 0);
+        double l = (c[0] + c[1] + c[2]) / 3, spread = Math.Max(c[0], Math.Max(c[1], c[2])) - Math.Min(c[0], Math.Min(c[1], c[2])); return l > 0.25 || spread > 0.05 ? 99 : s + (l < 0.008 ? 0.4 : l > 0.1 ? 0.8 : 0);
+    }
+    static byte[] Tail(byte[] b, Blob x, List<byte[]> add, int stride) { var r = new MemoryStream(); int n = BitConverter.ToInt32(b, x.Off), size = BitConverter.ToInt32(b, x.Off + 4); r.Write(b, x.Off, 16 + size); foreach (var a in add) r.Write(a, 0, a.Length); var d = r.ToArray(); Bundle.Put(d, 4, d.Length - 16); Bundle.Put(d, 0, n + add.Sum(a => a.Length) / stride); return d; }
+    static byte[] AddRear(byte[] b, List<Blob> B, HashSet<int> mats, Rear rv, out string why) {
+        why = ""; var S = Bones(b, B.First(x => x.Tag == "Skel")); var vb = B.Where(x => x.Tag == "VerB").ToDictionary(x => x.Id, x => x.Off); var ib = B.Single(x => x.Tag == "IndB"); int stride = BitConverter.ToUInt16(b, ib.Off + 8);
+        var P = new List<V3>(); var D = new List<V3>(); var I = new List<int>(); rv.Mesh(P, D, I); int glassBone = B.Where(x => x.Tag == "Mesh" && mats.Contains(BitConverter.ToInt16(b, x.Off + 2)) && BitConverter.ToInt32(b, x.Off + 0x2a) > 0).Select(x => (int)BitConverter.ToUInt16(b, x.Off + 8)).First();
+        var pick = new List<Tuple<double, Blob>>(); foreach (var x in B.Where(q => q.Tag == "Mesh")) {
+            string nm = Encoding.ASCII.GetString(x.Meta["Name"]); int id = BitConverter.ToInt16(b, x.Off + 2); if (!nm.Contains("LODS0") || id < 0 || mats.Contains(id) || BitConverter.ToInt32(b, x.Off + 0x2a) < 3) continue; var mt = B.FirstOrDefault(q => q.Tag == "MatI" && q.Id == id); if (mt == null) continue; double s = Suits(b, mt); if (s > 90) continue;
+            var m = ReadMesh(b, x, vb); if (m.N0 < 0 || m.PS != 8) continue; if (m.Bone != glassBone) s += 2; if (nm.IndexOf("rearviewMirror_", StringComparison.OrdinalIgnoreCase) < 0) s += 0.3; var W0 = World(S, m.Bone);
+            if (P.Any(p => { var l = Back(p - new V3(W0[12], W0[13], W0[14]), W0) - m.Tr; return Math.Abs(l.X) > m.Sc.X * 0.9999 || Math.Abs(l.Y) > m.Sc.Y * 0.9999 || Math.Abs(l.Z) > m.Sc.Z * 0.9999; })) continue; pick.Add(Tuple.Create(s, x)); }
+        if (pick.Count == 0) { why = "no plain dark part of the housing to carry the rear view"; return null; } var use = pick.OrderBy(q => q.Item1).ThenBy(q => q.Item2.Off).First().Item2; var M = ReadMesh(b, use, vb); var W = World(S, M.Bone);
+        for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) { double dot = 0; for (int q = 0; q < 3; q++) dot += W[i * 4 + q] * W[k * 4 + q]; if (Math.Abs(dot - (i == k ? 1 : 0)) > 1e-3) { why = "mirror part is scaled"; return null; } }
+        var old = Enumerable.Range(M.Start, M.Count).Select(i => M.Base + (stride == 4 ? BitConverter.ToInt32(b, ib.Off + 16 + 4 * i) : BitConverter.ToUInt16(b, ib.Off + 16 + 2 * i))).ToArray(); var uniq = old.Distinct().OrderBy(i => i).ToArray(); var num = new Dictionary<int, int>(); foreach (int i in uniq) num[i] = num.Count; int nv = uniq.Length + P.Count; if (stride == 2 && nv > 65000) { why = "too many points"; return null; }
+        Func<int, V3> pos = i => Fwd(new V3(S16(b, M.P0 + i * 8) * M.Sc.X + M.Tr.X, S16(b, M.P0 + i * 8 + 2) * M.Sc.Y + M.Tr.Y, S16(b, M.P0 + i * 8 + 4) * M.Sc.Z + M.Tr.Z), W, 1), nor = i => Fwd(new V3(S16(b, M.P0 + i * 8 + 6), S16(b, M.N0 + i * M.NS), S16(b, M.N0 + i * M.NS + 2)), W, 0).Unit;
+        double turn = 0; for (int t = 0; t + 2 < old.Length; t += 3) turn += (pos(old[t + 1]) - pos(old[t])).Cross(pos(old[t + 2]) - pos(old[t])).Dot(nor(old[t]) + nor(old[t + 1]) + nor(old[t + 2]));
+        int like = uniq.OrderByDescending(i => nor(i).Dot(rv.G) - (pos(i) - rv.C).Len).First(); // the frame of the mirror facing the driver: same light, same surface
+        var p0 = new List<byte[]>(); var p1 = new List<byte[]>(); foreach (int i in uniq) { var a = new byte[8]; Array.Copy(b, M.P0 + i * 8, a, 0, 8); p0.Add(a); a = new byte[M.NS]; Array.Copy(b, M.N0 + i * M.NS, a, 0, M.NS); p1.Add(a); }
+        var lo = new V3(9e9, 9e9, 9e9); var hi = lo * -1; for (int i = 0; i < P.Count; i++) { var l = Back(P[i] - new V3(W[12], W[13], W[14]), W); lo = new V3(Math.Min(lo.X, l.X), Math.Min(lo.Y, l.Y), Math.Min(lo.Z, l.Z)); hi = new V3(Math.Max(hi.X, l.X), Math.Max(hi.Y, l.Y), Math.Max(hi.Z, l.Z)); var n = Back(D[i], W).Unit; var a = new byte[8]; W16(a, 0, (l.X - M.Tr.X) / M.Sc.X); W16(a, 2, (l.Y - M.Tr.Y) / M.Sc.Y); W16(a, 4, (l.Z - M.Tr.Z) / M.Sc.Z); W16(a, 6, n.X); p0.Add(a); a = new byte[M.NS]; Array.Copy(b, M.N0 + like * M.NS, a, 0, M.NS); W16(a, 0, n.Y); W16(a, 2, n.Z); p1.Add(a); }
+        var ix = old.Select(i => num[i]).ToList(); for (int t = 0; t < I.Count; t += 3) { ix.Add(uniq.Length + I[t]); ix.Add(uniq.Length + I[t + (turn < 0 ? 2 : 1)]); ix.Add(uniq.Length + I[t + (turn < 0 ? 1 : 2)]); }
+        var add = new List<byte[]> { ix.SelectMany(i => stride == 4 ? BitConverter.GetBytes(i) : BitConverter.GetBytes((ushort)i)).ToArray() }; int start = BitConverter.ToInt32(b, ib.Off); string name = Encoding.ASCII.GetString(use.Meta["Name"]); int o = use.Off, h = o + 0x3a; h += 4 + 4 * BitConverter.ToInt32(b, h); int ns = BitConverter.ToInt32(b, h + 4), v0 = -1, v1 = -1; b = (byte[])b.Clone();
+        for (int k = 0; k < ns; k++) { int q = h + 8 + 20 * k, slot = BitConverter.ToInt32(b, q + 4), id = BitConverter.ToInt32(b, q); if (slot > 1) { why = "unexpected extra data on the housing"; return null; } if (slot == 0) v0 = id; else v1 = id; Bundle.Put(b, q + 12, BitConverter.ToInt32(b, vb[id] + 4)); }
+        Bundle.Put(b, o + 0x22, start); Bundle.Put(b, o + 0x26, 0); Bundle.Put(b, o + 0x2a, ix.Count); Bundle.Put(b, o + 0x2e, ix.Count / 3); Array.Copy(BitConverter.GetBytes((float)(nv / (ix.Count / 3.0))), 0, b, o + 0x32, 4); Bundle.Put(b, o + 0x36, nv);
+        int mc = BitConverter.ToUInt16(b, use.Entry + 6), mo = BitConverter.ToInt32(b, use.Entry + 8); for (int j = 0; j < mc; j++) { int q = mo + 8 * j; if (Encoding.ASCII.GetString(b, q, 4) != "xoBB") continue; int d = q + BitConverter.ToUInt16(b, q + 6); var l = new[] { lo.X, lo.Y, lo.Z, hi.X, hi.Y, hi.Z }; for (int k = 0; k < 6; k++) { float f = BitConverter.ToSingle(b, d + 4 * k); f = k < 3 ? Math.Min(f, (float)l[k]) : Math.Max(f, (float)l[k]); Array.Copy(BitConverter.GetBytes(f), 0, b, d + 4 * k, 4); } }
+        var i1 = Tail(b, ib, add, stride); b = Bundle.Replace(b, x => x.Tag == "IndB", i1); var z0 = Bundle.Read(b).Single(x => x.Tag == "VerB" && x.Id == v0); b = Bundle.Replace(b, x => x.Tag == "VerB" && x.Id == v0, Tail(b, z0, p0, 8)); var z1 = Bundle.Read(b).Single(x => x.Tag == "VerB" && x.Id == v1); b = Bundle.Replace(b, x => x.Tag == "VerB" && x.Id == v1, Tail(b, z1, p1, M.NS));
+        why = name; return b;
+    }
     static V3 Dir(double yaw, double pitch) { yaw *= Math.PI / 180; pitch *= Math.PI / 180; return new V3(Math.Sin(yaw) * Math.Cos(pitch), Math.Sin(pitch), -Math.Cos(yaw) * Math.Cos(pitch)); }
     public static List<Result> Build(string zip, Options opt, byte[] label) {
         string car = Path.GetFileNameWithoutExtension(zip); var res = new List<Result>();
@@ -110,7 +180,7 @@ public static class Car {
             if (side == "auto") { side = double.IsNaN(wheel) ? "LF" : wheel <= 0 ? "LF" : "RF"; if (double.IsNaN(wheel)) note = "no steering wheel found, assumed left"; }
             V3 eye = seats.ContainsKey(side) ? seats[side] : seats.Values.First(); if (!seats.ContainsKey(side)) { if (Math.Sign(eye.X) != (side == "LF" ? -1 : 1)) eye.X = -eye.X; note = "only one seat position, mirrored"; }
             if (!double.IsNaN(wheel) && opt.Seat == "auto" && Math.Abs(wheel) < 0.12) { eye.X = wheel; note = "centre seat"; }
-            eye = eye + new V3(0, opt.EyeUp, opt.EyeForward);
+            double[] es; if (!opt.Eyes.TryGetValue(car, out es)) es = opt.EyeShift; eye = eye + new V3(0, es[0] + opt.EyeUp, es[1] + opt.EyeForward); V3 seated = eye;
             double half = 0, rear = 0; V3 win = new V3(); double winW = 0; bool haveWin = false;
             foreach (var e in parts.Where(q => Regex.IsMatch(q.Name, @"^(body|fender|quarter|bumperR|rocker|sideskirt|skirt)\w*_a\.modelbin$", RegexOptions.IgnoreCase))) if (Box(Get(e), out lo, out hi)) { half = Math.Max(half, Math.Min(1.4, Math.Max(-lo.X, hi.X))); rear = Math.Min(rear, lo.Z); }
             var we = parts.FirstOrDefault(q => Regex.IsMatch(q.Name, @"^glassR(Int)?_a\.modelbin$", RegexOptions.IgnoreCase)); if (we != null && Box(Get(we), out lo, out hi) && hi.Z < eye.Z) { win = (lo + hi) * 0.5; winW = hi.X - lo.X; haveWin = true; }
@@ -118,6 +188,7 @@ public static class Car {
                 if (!Regex.IsMatch(e.FullName, "mirror|interior/", RegexOptions.IgnoreCase)) continue;
                 var b = Get(e); var B = Bundle.Read(b); var mats = new HashSet<int>();
                 foreach (var x in B.Where(q => q.Tag == "MatI")) if (Glass.IsMatch(Encoding.GetEncoding(28591).GetString(b, x.Off, x.Size))) mats.Add(x.Id);
+                Rear rv; if (mats.Count > 0 && opt.Rear != null && opt.Rear.TryGetValue((car + "/" + e.FullName).ToLowerInvariant(), out rv)) { string say; var d = AddRear(b, B, mats, rv, out say); res.Add(new Result { Car = car, Entry = e.FullName, Mirror = "rear", Note = say, Data = d }); continue; }
                 if (mats.Count == 0) continue; float[] lit; if (!opt.Light.TryGetValue((car + "/" + e.FullName).ToLowerInvariant(), out lit)) { res.Add(new Result { Car = car, Entry = e.FullName, Mirror = "", Note = "no lit spot known in its shadow map, so the glass would be too dark" }); continue; }
                 foreach (int id in mats) { var x = B.Single(q => q.Tag == "MatI" && q.Id == id); var old = new byte[x.Size]; Array.Copy(b, x.Off, old, 0, x.Size); b = Bundle.Replace(b, q => q.Tag == "MatI" && q.Id == id, Material.Glass(old, label, opt.Tint)); B = Bundle.Read(b); }
                 var S = Bones(b, B.First(x => x.Tag == "Skel")); var vb = B.Where(x => x.Tag == "VerB").ToDictionary(x => x.Id, x => x.Off); var ib = B.First(x => x.Tag == "IndB"); int stride = BitConverter.ToUInt16(b, ib.Off + 8);
@@ -130,9 +201,10 @@ public static class Car {
                     V3 c = new V3(), g = new V3(); double area = 0; for (int t = 0; t + 2 < I.Length; t += 3) { V3 p = pos(I[t]), q = pos(I[t + 1]), r = pos(I[t + 2]); var k = (q - p).Cross(r - p) * 0.5; double a = k.Len; if (k.Dot(nor(I[t]) + nor(I[t + 1]) + nor(I[t + 2])) < 0) k = k * -1; g = g + k; area += a; c = c + (p + q + r) * (a / 3); }
                     if (area < 1e-7) continue; c = c * (1 / area); g = g.Unit; var u = I.Distinct().Where(i => nor(i).Dot(g) > 0.82).ToArray(); if (u.Length < 3) { why = "no flat glass"; if (top) near = false; continue; }
                     if (u.Any(i => other.Contains(m.N0 + i * m.NS))) { why = "glass shares surface points with another part"; if (top) near = false; continue; }
+                    bool side2 = Math.Abs(c.X) > 0.45; eye = side2 ? seated + new V3(c.X < 0 ? -0.02 : 0.02, 0, 0) : seated; // the head turns a little towards a side mirror
                     var view = c - eye; double D = view.Len; var v0 = view.Unit; if (g.Dot(v0) > -0.05) { why = "glass faces away from the driver"; if (top) near = false; continue; }
                     bool outer = Math.Abs(c.X) > 0.45; double sgn = c.X < 0 ? -1 : 1; var across = new V3(g.Z, 0, -g.X).Unit; double wmin = u.Min(i => (pos(i) - c).Dot(across)), wmax = u.Max(i => (pos(i) - c).Dot(across)), w = wmax - wmin; double flat = w * Math.Abs(g.Dot(v0)) / D, R, F; V3 aim;
-                    if (outer) { R = opt.OuterRadius; F = flat + 2 * w / R; double tangent = half > 0 ? Math.Atan2(Math.Abs(c.X) - half, Math.Max(1, c.Z - rear)) : 0; aim = Dir(sgn * ((F * (0.5 - opt.OuterCarShare) - tangent) * 180 / Math.PI), opt.OuterPitch); }
+                    if (outer) { R = opt.OuterRadius; F = flat + 2 * w / R; double tangent = half > 0 ? Math.Atan2(Math.Abs(c.X) - half, Math.Max(1, c.Z - rear)) : 0; double[] fix; if (!opt.Aim.TryGetValue((car + "/" + e.FullName).ToLowerInvariant(), out fix)) fix = new double[2]; aim = Dir(sgn * ((F * (0.5 - opt.OuterCarShare) - tangent) * 180 / Math.PI + fix[0]), opt.OuterPitch + fix[1]); }
                     else { aim = haveWin ? (win - c).Unit : Dir(0, -3); double want = haveWin ? 2 * Math.Atan2(winW / 2, (win - c).Len) + opt.CentreMargin * Math.PI / 180 : 30 * Math.PI / 180; want = Math.Min(want, opt.CentreMaxFov * Math.PI / 180); R = want > flat + 0.01 ? Math.Max(0.6, 2 * w / (want - flat)) : 1e6; F = flat + 2 * w / R; }
                     var n0 = (aim - v0).Unit; double turn = Math.Acos(Math.Max(-1, Math.Min(1, n0.Dot(g)))) * 180 / Math.PI; if (aim.Dot(g) < 0.1 || turn > 45) { why = "glass is modelled too far from a usable angle (" + turn.ToString("0") + " degrees)"; if (top) near = false; continue; }
                     foreach (int i in u) { if (!done.Add(m.N0 + i * m.NS)) continue; var d = pos(i) - c; d = d - n0 * d.Dot(n0); var n = Back((n0 + d * (1 / R)).Unit, W).Unit; W16(b, m.P0 + i * m.PS + 6, n.X); W16(b, m.N0 + i * m.NS, n.Y); W16(b, m.N0 + i * m.NS + 2, n.Z); }
@@ -203,22 +275,26 @@ public class Batch {
         var t = new Thread(() => {
             try { Parallel.ForEach(zips, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Math.Min(12, Environment.ProcessorCount)) }, zip => { try { r.One(zip, root, opt, mode, want, label); } catch (Exception e) { r.Note(Path.GetFileNameWithoutExtension(zip) + ": " + e.Message); } Interlocked.Increment(ref r.Done); }); }
             catch (Exception e) { r.Note(e.Message); }
+            if (opt.Window != null) try { const string e = "_fmnext/glass/glass_window_side.materialbin"; byte[] g; using (var z = ZipFile.OpenRead(materials)) g = Car.Get(z.GetEntry(e)); r.Put("_library\\materials\\" + e.Replace('/', '\\'), root, "window", Material.Window(g, opt.Window), want); } catch (Exception e) { r.Note("side window glass: " + e.Message); }
             r.Files.Sort((a, b) => string.CompareOrdinal(a.Path, b.Path)); r.Notes.Sort(string.CompareOrdinal); r.Finished = true;
         }); t.IsBackground = true; t.Start(); return r;
     }
     void Note(string s) { lock (Notes) Notes.Add(s); }
     void One(string zip, string root, Options opt, string mode, System.Collections.IDictionary want, byte[] label) {
         var made = opt.Glass ? Car.Build(zip, opt, label) : new List<Result>(); if (opt.Cabin) { var c = Cabin.Build(zip, opt.Parts); if (c != null) made.Add(c); }
-        Func<Result, bool> skip = x => x.Mirror != "cabin" && ((mode == "Side" && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre"));
+        Func<Result, bool> skip = x => x.Mirror != "cabin" && x.Mirror != "rear" && ((mode == "Side" && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre"));
         if (made.Any(x => x.Mirror == "cabin")) { var put = made.Where(x => x.Data != null && !skip(x)).ToList(); made.RemoveAll(x => x.Data != null); made.Add(new Result { Car = made.Count > 0 ? made[0].Car : put[0].Car, Entry = null, Mirror = "cabin", Data = Package.Build(zip, put.ToDictionary(x => x.Entry, x => x.Data)), Note = "" }); }
         foreach (var x in made) {
             if (x.Data == null) { if (want == null) Note(x.Car + ": " + Path.GetFileName(x.Entry) + ": " + x.Note); continue; }
             if (skip(x)) continue;
-            string rel = x.Entry == null ? x.Car + ".zip" : x.Car + "\\" + x.Entry.Replace('/', '\\'), p = Path.Combine(root, rel), sha = Sha(x.Data);
-            if (want == null) { if (File.Exists(p)) { Note(rel + ": another mod already has this file, left alone"); continue; } }
-            else { if (!want.Contains(rel) || (string)want[rel] != sha) continue; Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p + Temp, x.Data); File.Move(p + Temp, p); } // a half-written file never gets the real name, and an existing file is never replaced
-            lock (Files) Files.Add(new Made { Path = rel, Sha256 = sha, Mirror = x.Mirror, Bytes = x.Data.Length });
+            Put(x.Entry == null ? x.Car + ".zip" : x.Car + "\\" + x.Entry.Replace('/', '\\'), root, x.Mirror, x.Data, want);
         }
+    }
+    void Put(string rel, string root, string kind, byte[] data, System.Collections.IDictionary want) {
+            string p = Path.Combine(root, rel), sha = Sha(data);
+            if (want == null) { if (File.Exists(p)) { Note(rel + ": another mod already has this file, left alone"); return; } }
+            else { if (!want.Contains(rel) || (string)want[rel] != sha) return; Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p + Temp, data); File.Move(p + Temp, p); } // a half-written file never gets the real name, and an existing file is never replaced
+            lock (Files) Files.Add(new Made { Path = rel, Sha256 = sha, Mirror = kind, Bytes = data.Length });
     }
 }
 }
