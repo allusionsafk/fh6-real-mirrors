@@ -6,7 +6,7 @@ Side mirrors for Forza Horizon 6's cockpit view that work like mirrors: you see 
 
 *In the game, on build 6.498.592.0, with ray-traced reflections on. Your own car is in the glass.*
 
-> **Status:** the side mirrors were seen working in two cars, an Audi RS 6 Avant and a Ferrari F50. The other cars are built the same way and checked file by file, not looked at one by one. The full cabins are new in 0.4.1 and not yet seen in the game.
+> **Status:** the side mirrors were seen working in two cars, an Audi RS 6 Avant and a Ferrari F50. The other cars are built the same way and checked file by file, not looked at one by one. The full cabins are new in 0.4.2 and not yet seen in the game.
 
 ![Calculated before and after views](docs/before-after-calculated.png)
 
@@ -25,7 +25,7 @@ The centre mirror keeps the game's own rear camera unless you ask for `-Mirrors 
 
 In the driver's view the game leaves out parts nobody could see: seats, rear doors, the wall behind the seats. With a free look mod you see the road through those holes. Each car's part list says in which views a part is drawn. This switches the driver's view on for the few parts that close a hole: 522 parts in 269 cars, found by simulating the look back in every car (`cabin-parts.csv`). Small gaps remain in some cars. Use `-NoCabin` to leave this out.
 
-Version 0.4.0 switched on every hidden part, and the game got stuck while loading. Don't use it.
+The game refuses a loose part list and shows a plain stand-in car, so versions 0.4.0 and 0.4.1 did not work. Since 0.4.2 each of these cars gets a whole package of its own (about 25 MB per car, about 6.6 GB for all 269).
 
 ### Why mirrors used to be dark
 

@@ -169,6 +169,28 @@ public static class Cabin {
         }
     }
 }
+// A loose part list makes it refuse the car and show a plain stand-in car instead. A changed part list has to sit inside a whole car
+// package. This copies the player's own package byte for byte and swaps the given files, in the game's own layout: every file starts on a 4096-byte
+// boundary, and extra field 0x1123 holds that position in the index.
+public static class Package {
+    public static byte[] Build(string zip, Dictionary<string, byte[]> swap) {
+        var a = File.ReadAllBytes(zip); int e = a.Length - 22; if (BitConverter.ToUInt32(a, e) != 0x06054b50) throw new InvalidDataException("unexpected package ending");
+        int n = BitConverter.ToUInt16(a, e + 10), cd = BitConverter.ToInt32(a, e + 16), used = 0; var o = new MemoryStream(a.Length + (1 << 20)); var index = new MemoryStream();
+        for (int i = 0; i < n; i++) {
+            if (BitConverter.ToUInt32(a, cd) != 0x02014b50) throw new InvalidDataException("unexpected package index");
+            int nl = BitConverter.ToUInt16(a, cd + 28), xl = BitConverter.ToUInt16(a, cd + 30), cl = BitConverter.ToUInt16(a, cd + 32), at = BitConverter.ToInt32(a, cd + 42), size = BitConverter.ToInt32(a, cd + 20);
+            if (xl != 8 || BitConverter.ToUInt32(a, cd + 46 + nl) != 0x00041123) throw new InvalidDataException("unexpected package layout");
+            string name = Encoding.UTF8.GetString(a, cd + 46, nl); int data = BitConverter.ToInt32(a, cd + 46 + nl + 4); var c = new byte[46 + nl + xl + cl]; Array.Copy(a, cd, c, 0, c.Length); cd += c.Length;
+            var h = new byte[30 + nl]; Array.Copy(a, at, h, 0, h.Length); byte[] fresh; if (swap.TryGetValue(name, out fresh)) { used++;
+                foreach (var t in new[] { Tuple.Create(h, 8), Tuple.Create(c, 10) }) { t.Item1[t.Item2] = 0; t.Item1[t.Item2 + 1] = 0; Bundle.Put(t.Item1, t.Item2 + 6, (int)Material.Crc(fresh)); Bundle.Put(t.Item1, t.Item2 + 10, fresh.Length); Bundle.Put(t.Item1, t.Item2 + 14, fresh.Length); } }
+            int start = (int)o.Position, to = (start + 30 + nl + 4 + 4095) / 4096 * 4096, pad = to - start - 30 - nl; h[28] = (byte)pad; h[29] = (byte)(pad >> 8); o.Write(h, 0, h.Length);
+            var x = new byte[pad]; x[0] = 0x23; x[1] = 0x11; x[2] = (byte)(pad - 4); x[3] = (byte)((pad - 4) >> 8); o.Write(x, 0, pad); if (fresh != null) o.Write(fresh, 0, fresh.Length); else o.Write(a, data, size);
+            Bundle.Put(c, 42, start); Bundle.Put(c, 46 + nl + 4, to); index.Write(c, 0, c.Length);
+        }
+        if (used != swap.Count) throw new InvalidDataException("a changed file is not in the package"); int where = (int)o.Position; index.WriteTo(o);
+        var end = new byte[22]; Array.Copy(a, e, end, 0, 22); Bundle.Put(end, 12, (int)index.Length); Bundle.Put(end, 16, where); o.Write(end, 0, 22); return o.ToArray();
+    }
+}
 public class Made { public string Path, Sha256, Mirror; public long Bytes; }
 // Builds many cars in the background so the script can show progress. First run lists; a second run with Want writes exactly that list.
 public class Batch {
@@ -187,10 +209,12 @@ public class Batch {
     void Note(string s) { lock (Notes) Notes.Add(s); }
     void One(string zip, string root, Options opt, string mode, System.Collections.IDictionary want, byte[] label) {
         var made = opt.Glass ? Car.Build(zip, opt, label) : new List<Result>(); if (opt.Cabin) { var c = Cabin.Build(zip, opt.Parts); if (c != null) made.Add(c); }
+        Func<Result, bool> skip = x => x.Mirror != "cabin" && ((mode == "Side" && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre"));
+        if (made.Any(x => x.Mirror == "cabin")) { var put = made.Where(x => x.Data != null && !skip(x)).ToList(); made.RemoveAll(x => x.Data != null); made.Add(new Result { Car = made.Count > 0 ? made[0].Car : put[0].Car, Entry = null, Mirror = "cabin", Data = Package.Build(zip, put.ToDictionary(x => x.Entry, x => x.Data)), Note = "" }); }
         foreach (var x in made) {
             if (x.Data == null) { if (want == null) Note(x.Car + ": " + Path.GetFileName(x.Entry) + ": " + x.Note); continue; }
-            if (x.Mirror != "cabin" && ((mode == "Side" && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre"))) continue;
-            string rel = x.Car + "\\" + x.Entry.Replace('/', '\\'), p = Path.Combine(root, rel), sha = Sha(x.Data);
+            if (skip(x)) continue;
+            string rel = x.Entry == null ? x.Car + ".zip" : x.Car + "\\" + x.Entry.Replace('/', '\\'), p = Path.Combine(root, rel), sha = Sha(x.Data);
             if (want == null) { if (File.Exists(p)) { Note(rel + ": another mod already has this file, left alone"); continue; } }
             else { if (!want.Contains(rel) || (string)want[rel] != sha) continue; Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p + Temp, x.Data); File.Move(p + Temp, p); } // a half-written file never gets the real name, and an existing file is never replaced
             lock (Files) Files.Add(new Made { Path = rel, Sha256 = sha, Mirror = x.Mirror, Bytes = x.Data.Length });

@@ -3,7 +3,7 @@ Real Mirrors for Forza Horizon 6. Most people only need to double-click Install.
 
 Turns the side mirror glass (and with -Mirrors All the centre mirror) into real, ray-traced glass aimed at the driver's eye. Everything is built on your PC from
 your own game files. It also makes the game draw the whole cabin in the driver's view, so looking back shows seats and doors instead of holes (cabin-parts.csv).
-New loose files go in "mediapc"; no original file is changed. Works in the PowerShell that Windows includes.
+New files go in "mediapc" (loose files for mirrors, a whole package for cars with cabin parts); no original file is changed. Works in the PowerShell that Windows includes.
 
   .\RealMirrors.ps1 Preview            count what would be built, write nothing
   .\RealMirrors.ps1 Install            build and install for every car (replaces an earlier install of this mod)
@@ -16,7 +16,7 @@ New loose files go in "mediapc"; no original file is changed. Works in the Power
 param([ValidateSet('Preview', 'Install', 'Check', 'Undo')][string]$Action = 'Preview', [string]$Game, [string[]]$Car, [ValidateSet('All', 'Side', 'Centre')][string]$Mirrors = 'Side',
     [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.15, [double]$SidePitch = -1.5, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 1, [int]$KeepFreeGB = 5, [switch]$NoCabin, [string[]]$CabinCar, [switch]$OnlyCabin,
     [switch]$Friendly) # Friendly = started by double-click: short messages, and a folder window if the game is not found
-$ErrorActionPreference = 'Stop'; $version = '0.4.1'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
+$ErrorActionPreference = 'Stop'; $version = '0.4.2'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
 function Test-Game([string]$p) { $p -and (Test-Path -LiteralPath (Join-Path $p $exe)) -and (Test-Path -LiteralPath (Join-Path $p 'media\Cars')) }
 function Find-Game {
     if (Test-Path -LiteralPath $remember) { $p = (Get-Content -LiteralPath $remember -TotalCount 1 -Encoding UTF8); if (Test-Game $p) { return $p } }
@@ -94,6 +94,7 @@ function Invoke-Batch($want, $text) {
 if ($write) { 'Building mirrors from your own game files. This takes about half a minute...' }
 $plan = Invoke-Batch $null 'Measuring mirrors'; $files = @($plan.Files); $notes = @($plan.Notes)
 if ($write -and $files.Count) {
+    $need = ($files | Measure-Object Bytes -Sum).Sum; if ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Game))).AvailableFreeSpace -lt $need + $KeepFreeGB * 1GB) { throw "Not enough free space: this needs $([math]::Round($need / 1GB, 1)) GB and leaves at least $KeepFreeGB GB free. Nothing was installed." }
     # The record is saved before the first file, so Undo works even if this is interrupted.
     $null = [IO.Directory]::CreateDirectory($root); $list = @($files | ForEach-Object { [pscustomobject]@{ path = $_.Path; sha256 = $_.Sha256; bytes = $_.Bytes; mirror = $_.Mirror } })
     Save-Record ([ordered]@{ tool = 'Real Mirrors'; version = $version; installed = (Get-Date -Format o); gameBuild = Get-Build; files = $list })
