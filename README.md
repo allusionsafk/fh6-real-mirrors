@@ -17,13 +17,19 @@ The stock mirrors are screens. One rear camera, which does not include your car,
 
 The centre mirror is made slightly panoramic so the rear window fits. Real ones are flat, so that is a compromise.
 
+### Why mirrors used to be dark
+
+The game darkens reflections with a baked shadow map, and mirror glass sits deep in its housing. On the F50 it got about 20% of the light. Version 0.3.0 points the glass at a fully lit spot of the same map (`light-spots.csv`). Checked in the files of all 639 cars, not yet seen in the game.
+
+Only side mirrors are changed by default. The centre mirror is experimental: `-Mirrors All`.
+
 ## Install
 
 1. Turn on **Ray Traced Reflections** (High or better) in the game, then close the game.
 2. Download the zip and unzip it.
 3. Double-click **Install**. Windows may ask whether to run it, because it came from the internet.
 
-It finds the game by itself, or asks you to choose the folder. It takes about a minute and 400 MB, and needs nothing beyond what Windows 10 or 11 includes.
+It finds the game by itself, or asks you to choose the folder. It takes about a minute and 215 MB, and needs nothing beyond what Windows 10 or 11 includes.
 
 To remove it, double-click **Uninstall**. After a game update, double-click **Install** again.
 
@@ -44,7 +50,7 @@ For more control, use PowerShell in the unzipped folder:
 | `-OwnCarShare` | 0.15 | how much of the side mirror is meant for your own car |
 | `-SidePitch` | -1.5 | side mirror tilt in degrees; lower shows more road |
 | `-EyeUp`, `-EyeForward` | 0 | move the assumed eye position, in metres, if you use a camera mod |
-| `-Brightness` | 0.85 | how bright the glass is |
+| `-Brightness` | 1 (the game's maximum) | how bright the glass is |
 
 The defaults are my choices, not measurements of real cars. Install again with new values to change them.
 

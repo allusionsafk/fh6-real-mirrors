@@ -72,7 +72,8 @@ public static class Material {
     }
 }
 public class Result { public string Car, Entry, Mirror, Note; public double Turn, Fov; public byte[] Data; public uint Crc; }
-public class Options { public double OuterRadius = 1.4, OuterCarShare = 0.15, OuterPitch = -1.5, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 0.85f; public string Seat = "auto"; }
+public class Options { public double OuterRadius = 1.4, OuterCarShare = 0.15, OuterPitch = -1.5, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 1f; public string Seat = "auto"; public Dictionary<string, float[]> Light = new Dictionary<string, float[]>();
+    public void LoadLight(string file) { foreach (var l in File.ReadLines(file)) { var c = l.Split(','); if (l.StartsWith("#") || c.Length < 3) continue; Light[c[0]] = new[] { float.Parse(c[1], CultureInfo.InvariantCulture), float.Parse(c[2], CultureInfo.InvariantCulture) }; } } }
 public static class Car {
     static readonly Regex Glass = new Regex(@"_fmnext\\specialcase\\mirror_(left|right|center)\.materialbin", RegexOptions.IgnoreCase);
     class Skel { public int Parent; public double[] M; }
@@ -116,7 +117,7 @@ public static class Car {
                 if (!Regex.IsMatch(e.FullName, "mirror|interior/", RegexOptions.IgnoreCase)) continue;
                 var b = Get(e); var B = Bundle.Read(b); var mats = new HashSet<int>();
                 foreach (var x in B.Where(q => q.Tag == "MatI")) if (Glass.IsMatch(Encoding.GetEncoding(28591).GetString(b, x.Off, x.Size))) mats.Add(x.Id);
-                if (mats.Count == 0) continue;
+                if (mats.Count == 0) continue; float[] lit; if (!opt.Light.TryGetValue((car + "/" + e.FullName).ToLowerInvariant(), out lit)) { res.Add(new Result { Car = car, Entry = e.FullName, Mirror = "", Note = "no lit spot known in its shadow map, so the glass would be too dark" }); continue; }
                 foreach (int id in mats) { var x = B.Single(q => q.Tag == "MatI" && q.Id == id); var old = new byte[x.Size]; Array.Copy(b, x.Off, old, 0, x.Size); b = Bundle.Replace(b, q => q.Tag == "MatI" && q.Id == id, Material.Glass(old, label, opt.Tint)); B = Bundle.Read(b); }
                 var S = Bones(b, B.First(x => x.Tag == "Skel")); var vb = B.Where(x => x.Tag == "VerB").ToDictionary(x => x.Id, x => x.Off); var ib = B.First(x => x.Tag == "IndB"); int stride = BitConverter.ToUInt16(b, ib.Off + 8);
                 var all = B.Where(x => x.Tag == "Mesh").Select(x => ReadMesh(b, x, vb)).ToList(); Func<Mesh, int[]> idx = m => Enumerable.Range(m.Start, m.Count).Select(i => m.Base + (stride == 4 ? BitConverter.ToInt32(b, ib.Off + 16 + 4 * i) : BitConverter.ToUInt16(b, ib.Off + 16 + 2 * i))).ToArray();
@@ -136,6 +137,9 @@ public static class Car {
                     foreach (int i in u) { if (!done.Add(m.N0 + i * m.NS)) continue; var d = pos(i) - c; d = d - n0 * d.Dot(n0); var n = Back((n0 + d * (1 / R)).Unit, W).Unit; W16(b, m.P0 + i * m.PS + 6, n.X); W16(b, m.N0 + i * m.NS, n.Y); W16(b, m.N0 + i * m.NS + 2, n.Z); }
                     changed = true; string nm = !outer ? "centre" : c.X < 0 ? "left" : "right"; if (!names.Contains(nm)) names.Add(nm); turnMax = Math.Max(turnMax, turn); if (m.Name.Contains("LODS0") || fovMax == 0) fovMax = F * 180 / Math.PI;
                 }
+                // The game darkens reflections by a baked shadow map. Mirror glass sits deep in its housing, so it would show only 5-50 % of the light.
+                // Third texture coordinate = that map. Four numbers per mesh (x offset, x scale, y offset, y scale): scale 0 puts all of the glass on one lit point.
+                foreach (var x in B.Where(q => q.Tag == "Mesh" && mats.Contains(BitConverter.ToInt16(b, q.Off + 2)))) { int at = x.Off + x.Size - 32 - 80 + 32; var to = new[] { lit[0], 0f, lit[1], 0f }; for (int k = 0; k < 4; k++) Array.Copy(BitConverter.GetBytes(to[k]), 0, b, at + 4 * k, 4); }
                 res.Add(new Result { Car = car, Entry = e.FullName, Mirror = string.Join("+", names), Note = why, Turn = turnMax, Fov = fovMax, Data = changed && near ? b : null });
             }
         }
@@ -161,7 +165,7 @@ public class Batch {
     void One(string zip, string root, Options opt, string mode, System.Collections.IDictionary want, byte[] label) {
         foreach (var x in Car.Build(zip, opt, label)) {
             if (x.Data == null) { if (want == null) Note(x.Car + ": " + Path.GetFileName(x.Entry) + ": " + x.Note); continue; }
-            if ((mode == "Side" && x.Mirror.Contains("centre")) || (mode == "Centre" && x.Mirror != "centre")) continue;
+            if ((mode == "Side" && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre")) continue;
             string rel = x.Car + "\\" + x.Entry.Replace('/', '\\'), p = Path.Combine(root, rel), sha = Sha(x.Data);
             if (want == null) { if (File.Exists(p)) { Note(rel + ": another mod already has this file, left alone"); continue; } }
             else { if (!want.Contains(rel) || (string)want[rel] != sha) continue; Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p + Temp, x.Data); File.Move(p + Temp, p); } // a half-written file never gets the real name, and an existing file is never replaced
