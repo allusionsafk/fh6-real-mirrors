@@ -1,0 +1,145 @@
+// Forza Horizon 6 mirror builder. Reads the player's own game files, writes new loose files, never edits an original.
+using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Linq; using System.Text; using System.Text.RegularExpressions; using System.Globalization;
+namespace RealMirrors {
+public struct V3 {
+    public double X, Y, Z; public V3(double x, double y, double z) { X = x; Y = y; Z = z; }
+    public static V3 operator +(V3 a, V3 b) { return new V3(a.X + b.X, a.Y + b.Y, a.Z + b.Z); }
+    public static V3 operator -(V3 a, V3 b) { return new V3(a.X - b.X, a.Y - b.Y, a.Z - b.Z); }
+    public static V3 operator *(V3 a, double k) { return new V3(a.X * k, a.Y * k, a.Z * k); }
+    public double Dot(V3 b) { return X * b.X + Y * b.Y + Z * b.Z; }
+    public V3 Cross(V3 b) { return new V3(Y * b.Z - Z * b.Y, Z * b.X - X * b.Z, X * b.Y - Y * b.X); }
+    public double Len { get { return Math.Sqrt(Dot(this)); } }
+    public V3 Unit { get { double l = Len; return l < 1e-12 ? this : this * (1 / l); } }
+}
+public class Blob { public string Tag; public int Entry, Off, Size; public Dictionary<string, byte[]> Meta = new Dictionary<string, byte[]>(); public int Id { get { return Meta.ContainsKey("Id  ") ? BitConverter.ToInt32(Meta["Id  "], 0) : -1; } } }
+public static class Bundle {
+    static string Tag(byte[] b, int o) { return new string(new[] { (char)b[o + 3], (char)b[o + 2], (char)b[o + 1], (char)b[o] }); }
+    public static List<Blob> Read(byte[] b) {
+        if (b.Length < 20 || Tag(b, 0) != "Grub") throw new InvalidDataException("not a ForzaTech bundle");
+        int n = BitConverter.ToInt32(b, 16); var r = new List<Blob>();
+        for (int k = 0; k < n; k++) {
+            int o = 20 + 24 * k; var x = new Blob { Tag = Tag(b, o), Entry = o, Off = BitConverter.ToInt32(b, o + 12), Size = BitConverter.ToInt32(b, o + 16) };
+            int mc = BitConverter.ToUInt16(b, o + 6), mo = BitConverter.ToInt32(b, o + 8);
+            for (int j = 0; j < mc; j++) { int q = mo + 8 * j; int len = BitConverter.ToUInt16(b, q + 4) >> 4; var d = new byte[len]; Array.Copy(b, q + BitConverter.ToUInt16(b, q + 6), d, 0, len); x.Meta[Tag(b, q)] = d; }
+            r.Add(x);
+        }
+        return r;
+    }
+    // Same bundle with one blob's bytes replaced; everything after it moves, 4-byte aligned like the originals.
+    public static byte[] Replace(byte[] b, Func<Blob, bool> which, byte[] data) {
+        var B = Read(b); var t = B.Single(which); int pad = (4 - (t.Off + data.Length) % 4) % 4, end = t.Off + t.Size, old = (4 - end % 4) % 4; bool last = B.All(x => x.Off <= t.Off);
+        int tail = last ? b.Length : end + old; var m = new MemoryStream(); m.Write(b, 0, t.Off); m.Write(data, 0, data.Length);
+        int delta; if (last) { delta = data.Length - t.Size; m.Write(b, end, b.Length - end); } else { m.Write(new byte[pad], 0, pad); delta = data.Length + pad - t.Size - old; m.Write(b, tail, b.Length - tail); }
+        var r = m.ToArray(); Put(r, 12, r.Length); Put(r, t.Entry + 16, data.Length); Put(r, t.Entry + 20, data.Length);
+        foreach (var x in B) if (x.Off > t.Off) Put(r, x.Entry + 12, x.Off + delta);
+        return r;
+    }
+    public static void Put(byte[] b, int o, int v) { Array.Copy(BitConverter.GetBytes(v), 0, b, o, 4); }
+}
+public static class Material {
+    static uint Crc(string s) { return Crc(Encoding.ASCII.GetBytes(s)); }
+    public static uint Crc(IEnumerable<byte> s) { uint c = 0xffffffff; foreach (byte x in s) { c ^= x; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? (c >> 1) ^ 0xEDB88320 : c >> 1; } return ~c; }
+    static byte[] Hex(string h) { return Enumerable.Range(0, h.Length / 2).Select(i => Convert.ToByte(h.Substring(2 * i, 2), 16)).ToArray(); }
+    static void Par(MemoryStream m, string name, string slot, string guid, byte type, byte[] val) {
+        var h = new List<byte> { 3, 4 }; h.AddRange(BitConverter.GetBytes(Crc(name))); h.Add((byte)(slot == "" ? 0 : 1)); h.AddRange(Hex(slot)); h.Add(type); h.AddRange(Hex(guid)); h.AddRange(val); m.Write(h.ToArray(), 0, h.Count);
+    }
+    static byte[] F(params float[] v) { return v.SelectMany(BitConverter.GetBytes).ToArray(); }
+    static Dictionary<uint, byte[]> Textures(byte[] mat) {
+        var p = Bundle.Read(mat).Single(x => x.Tag == "MTPR"); var s = new byte[p.Size]; Array.Copy(mat, p.Off, s, 0, p.Size); var r = new Dictionary<uint, byte[]>(); int o = 1;
+        for (int i = 0; i < s[0]; i++) {
+            int a = o; uint h = BitConverter.ToUInt32(s, o + 2); o += 6; o += 1 + 4 * s[o]; int ty = s[o]; o += 17;
+            if (ty == 6) { int l = s[o++]; if ((l & 0x80) != 0) l = (l & 0x7f) | (s[o++] << 7); o += l + 4; r[h] = s.Skip(a).Take(o - a).ToArray(); }
+            else if (ty == 0 || ty == 1) o += 16; else if (ty == 2 || ty == 3) o += 4; else throw new InvalidDataException("unexpected material setting type " + ty);
+        }
+        return r;
+    }
+    public const string Parent = @"Game:\Media\cars\_library\materials\_fmnext\label\label_metallic_ch1.materialbin";
+    // The game's own solid metal "label" material, tuned the way the game tunes it on badges, but with zero roughness: a perfect mirror.
+    // It is used instead of chrome because chrome needs a fifth texture coordinate that mirror glass does not carry.
+    public static byte[] Glass(byte[] instance, byte[] label, float tint) {
+        var tex = Textures(label); var m = new MemoryStream(); m.WriteByte(8);
+        Par(m, "BaseColorOverrideSwitchBool", "bb0b69d5", "faa033a02fe50c43bc4f98b7f0f83d32", 3, new byte[] { 1, 0, 0, 0 });
+        Par(m, "BaseColor_OverrideColorParam", "8e4a3910", "edeef3ea31af1e4da6eac86f2a4250b7", 1, F(tint, tint, tint, 1));
+        Par(m, "UseMapColorSwichBool", "8c57737f", "99d35787824ab243acda8a723ea6f976", 3, new byte[4]);
+        Par(m, "EmissiveSwitchBool", "ac25cd08", "3274cb559bac4f4591d362879cf9f867", 3, new byte[4]);
+        Par(m, "Roughness_floatVal", "e3b07ee9", "ddc54b2c30a5f041ab205a6f233a6981", 2, F(0));
+        Par(m, "AlphaTransparencyBool", "fbcfd373", "1b967c942a7314488b3880c5993fe6e6", 3, new byte[4]);
+        var plain = Crc(m.ToArray().Skip(1)); var pics = new[] { "BaseColorAlpha_Texture", "Normal_Texture" }.SelectMany(n => tex[Crc(n)]).ToArray(); m.Write(pics, 0, pics.Length);
+        // the game ends the block with a CRC-32 of the plain settings, one of the textures, and one of the samplers (none here)
+        m.Write(BitConverter.GetBytes(plain), 0, 4); m.Write(BitConverter.GetBytes(Crc(pics)), 0, 4); m.Write(new byte[4], 0, 4);
+        var path = new[] { (byte)Parent.Length }.Concat(Encoding.ASCII.GetBytes(Parent)).ToArray();
+        return Bundle.Replace(Bundle.Replace(instance, x => x.Tag == "MATI", path), x => x.Tag == "MTPR", m.ToArray());
+    }
+}
+public class Result { public string Car, Entry, Mirror, Note; public double Turn, Fov; public byte[] Data; public uint Crc; }
+public class Options { public double OuterRadius = 1.4, OuterCarShare = 0.15, OuterPitch = -1.5, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 0.85f; public string Seat = "auto"; }
+public static class Car {
+    static readonly Regex Glass = new Regex(@"_fmnext\\specialcase\\mirror_(left|right|center)\.materialbin", RegexOptions.IgnoreCase);
+    class Skel { public int Parent; public double[] M; }
+    static List<Skel> Bones(byte[] b, Blob s) { int o = s.Off, n = BitConverter.ToUInt16(b, o); o += 2; var r = new List<Skel>(); for (int i = 0; i < n; i++) { o += 4 + BitConverter.ToInt32(b, o); var k = new Skel { Parent = BitConverter.ToInt16(b, o), M = new double[16] }; o += 6; for (int j = 0; j < 16; j++, o += 4) k.M[j] = BitConverter.ToSingle(b, o); r.Add(k); } return r; }
+    static double[] World(List<Skel> S, int i) { var m = S[i].M; for (int p = S[i].Parent; p >= 0; p = S[p].Parent) { var q = S[p].M; var r = new double[16]; for (int a = 0; a < 4; a++) for (int c = 0; c < 4; c++) for (int k = 0; k < 4; k++) r[a * 4 + c] += m[a * 4 + k] * q[k * 4 + c]; m = r; } return m; }
+    static V3 Fwd(V3 v, double[] m, double w) { return new V3(v.X * m[0] + v.Y * m[4] + v.Z * m[8] + w * m[12], v.X * m[1] + v.Y * m[5] + v.Z * m[9] + w * m[13], v.X * m[2] + v.Y * m[6] + v.Z * m[10] + w * m[14]); }
+    static V3 Back(V3 v, double[] m) { return new V3(v.X * m[0] + v.Y * m[1] + v.Z * m[2], v.X * m[4] + v.Y * m[5] + v.Z * m[6], v.X * m[8] + v.Y * m[9] + v.Z * m[10]); }
+    static double S16(byte[] b, int o) { return Math.Max(-1, BitConverter.ToInt16(b, o) / 32767.0); }
+    static void W16(byte[] b, int o, double v) { Array.Copy(BitConverter.GetBytes((short)Math.Round(Math.Max(-1, Math.Min(1, v)) * 32767)), 0, b, o, 2); }
+    class Mesh { public string Name; public int Mat, Bone, Start, Base, Count, P0, PS, N0, NS; public V3 Sc, Tr; }
+    static Mesh ReadMesh(byte[] b, Blob x, Dictionary<int, int> vb) {
+        int o = x.Off, e = o + x.Size, h = o + 0x3a; h += 4 + 4 * BitConverter.ToInt32(b, h); int n = BitConverter.ToInt32(b, h + 4); var m = new Mesh { Name = Encoding.ASCII.GetString(x.Meta["Name"]), Mat = BitConverter.ToInt16(b, o + 2), Bone = BitConverter.ToUInt16(b, o + 8), Start = BitConverter.ToInt32(b, o + 0x22), Base = BitConverter.ToInt32(b, o + 0x26), Count = BitConverter.ToInt32(b, o + 0x2a), N0 = -1 };
+        for (int k = 0; k < n; k++) { int q = h + 8 + 20 * k, slot = BitConverter.ToInt32(b, q + 4), at; if (!vb.TryGetValue(BitConverter.ToInt32(b, q), out at)) continue; at += 16 + BitConverter.ToInt32(b, q + 12); if (slot == 0) { m.P0 = at; m.PS = BitConverter.ToInt32(b, q + 8); } else if (slot == 1) { m.N0 = at; m.NS = BitConverter.ToInt32(b, q + 8); } }
+        m.Sc = new V3(BitConverter.ToSingle(b, e - 32), BitConverter.ToSingle(b, e - 28), BitConverter.ToSingle(b, e - 24)); m.Tr = new V3(BitConverter.ToSingle(b, e - 16), BitConverter.ToSingle(b, e - 12), BitConverter.ToSingle(b, e - 8)); return m;
+    }
+    static byte[] Get(ZipArchiveEntry e) { using (var s = e.Open()) { var m = new MemoryStream((int)e.Length); s.CopyTo(m); return m.ToArray(); } }
+    // Car-space box of a part, from every mesh's own box carried through its bone.
+    static bool Box(byte[] b, out V3 lo, out V3 hi) {
+        var B = Bundle.Read(b); var S = Bones(b, B.First(x => x.Tag == "Skel")); lo = new V3(9e9, 9e9, 9e9); hi = new V3(-9e9, -9e9, -9e9); bool any = false;
+        foreach (var x in B.Where(q => q.Tag == "Mesh" && q.Meta.ContainsKey("BBox"))) { var d = x.Meta["BBox"]; if (d.Length < 24) continue; var f = Enumerable.Range(0, 6).Select(i => (double)BitConverter.ToSingle(d, 4 * i)).ToArray(); int bone = BitConverter.ToUInt16(b, x.Off + 8); if (bone >= S.Count) continue; var W = World(S, bone);
+            for (int c = 0; c < 8; c++) { var p = Fwd(new V3(f[(c & 1) * 3], f[1 + (c >> 1 & 1) * 3], f[2 + (c >> 2) * 3]), W, 1); lo = new V3(Math.Min(lo.X, p.X), Math.Min(lo.Y, p.Y), Math.Min(lo.Z, p.Z)); hi = new V3(Math.Max(hi.X, p.X), Math.Max(hi.Y, p.Y), Math.Max(hi.Z, p.Z)); any = true; } }
+        return any;
+    }
+    static V3 Dir(double yaw, double pitch) { yaw *= Math.PI / 180; pitch *= Math.PI / 180; return new V3(Math.Sin(yaw) * Math.Cos(pitch), Math.Sin(pitch), -Math.Cos(yaw) * Math.Cos(pitch)); }
+    public static List<Result> Build(string zip, Options opt, byte[] label) {
+        string car = Path.GetFileNameWithoutExtension(zip); var res = new List<Result>();
+        using (var z = ZipFile.OpenRead(zip)) {
+            var parts = z.Entries.Where(e => e.FullName.EndsWith(".modelbin", StringComparison.OrdinalIgnoreCase) && e.FullName.IndexOf("_slod", StringComparison.OrdinalIgnoreCase) < 0).ToList();
+            var loc = z.Entries.FirstOrDefault(e => e.FullName.Equals("Locators.xml", StringComparison.OrdinalIgnoreCase)); if (loc == null) return res;
+            var seats = new Dictionary<string, V3>(); foreach (Match m in Regex.Matches(Encoding.UTF8.GetString(Get(loc)), "<Name value=\"carLocator_seatCam(LF|RF)\"/>\\s*<SceneTransform([^/]*)/>")) { var v = Regex.Matches(m.Groups[2].Value, "_4[123]=\"([-+\\d.eE]+)\"").Cast<Match>().Select(q => double.Parse(q.Groups[1].Value, CultureInfo.InvariantCulture)).ToArray(); if (v.Length == 3) seats[m.Groups[1].Value] = new V3(v[0], v[1], v[2]); }
+            if (seats.Count == 0) return res; V3 lo, hi; string note = ""; string side = opt.Seat;
+            double wheel = double.NaN; var sw = parts.FirstOrDefault(e => Regex.IsMatch(e.Name, "^steeringwheel_", RegexOptions.IgnoreCase)) ?? parts.FirstOrDefault(e => Regex.IsMatch(e.Name, "^steeringcolumn_", RegexOptions.IgnoreCase)); if (sw != null && Box(Get(sw), out lo, out hi)) wheel = (lo.X + hi.X) / 2;
+            if (side == "auto") { side = double.IsNaN(wheel) ? "LF" : wheel <= 0 ? "LF" : "RF"; if (double.IsNaN(wheel)) note = "no steering wheel found, assumed left"; }
+            V3 eye = seats.ContainsKey(side) ? seats[side] : seats.Values.First(); if (!seats.ContainsKey(side)) { if (Math.Sign(eye.X) != (side == "LF" ? -1 : 1)) eye.X = -eye.X; note = "only one seat position, mirrored"; }
+            if (!double.IsNaN(wheel) && opt.Seat == "auto" && Math.Abs(wheel) < 0.12) { eye.X = wheel; note = "centre seat"; }
+            eye = eye + new V3(0, opt.EyeUp, opt.EyeForward);
+            double half = 0, rear = 0; V3 win = new V3(); double winW = 0; bool haveWin = false;
+            foreach (var e in parts.Where(q => Regex.IsMatch(q.Name, @"^(body|fender|quarter|bumperR|rocker|sideskirt|skirt)\w*_a\.modelbin$", RegexOptions.IgnoreCase))) if (Box(Get(e), out lo, out hi)) { half = Math.Max(half, Math.Min(1.4, Math.Max(-lo.X, hi.X))); rear = Math.Min(rear, lo.Z); }
+            var we = parts.FirstOrDefault(q => Regex.IsMatch(q.Name, @"^glassR(Int)?_a\.modelbin$", RegexOptions.IgnoreCase)); if (we != null && Box(Get(we), out lo, out hi) && hi.Z < eye.Z) { win = (lo + hi) * 0.5; winW = hi.X - lo.X; haveWin = true; }
+            foreach (var e in parts) {
+                if (!Regex.IsMatch(e.FullName, "mirror|interior/", RegexOptions.IgnoreCase)) continue;
+                var b = Get(e); var B = Bundle.Read(b); var mats = new HashSet<int>();
+                foreach (var x in B.Where(q => q.Tag == "MatI")) if (Glass.IsMatch(Encoding.GetEncoding(28591).GetString(b, x.Off, x.Size))) mats.Add(x.Id);
+                if (mats.Count == 0) continue;
+                foreach (int id in mats) { var x = B.Single(q => q.Tag == "MatI" && q.Id == id); var old = new byte[x.Size]; Array.Copy(b, x.Off, old, 0, x.Size); b = Bundle.Replace(b, q => q.Tag == "MatI" && q.Id == id, Material.Glass(old, label, opt.Tint)); B = Bundle.Read(b); }
+                var S = Bones(b, B.First(x => x.Tag == "Skel")); var vb = B.Where(x => x.Tag == "VerB").ToDictionary(x => x.Id, x => x.Off); var ib = B.First(x => x.Tag == "IndB"); int stride = BitConverter.ToUInt16(b, ib.Off + 8);
+                var all = B.Where(x => x.Tag == "Mesh").Select(x => ReadMesh(b, x, vb)).ToList(); Func<Mesh, int[]> idx = m => Enumerable.Range(m.Start, m.Count).Select(i => m.Base + (stride == 4 ? BitConverter.ToInt32(b, ib.Off + 16 + 4 * i) : BitConverter.ToUInt16(b, ib.Off + 16 + 2 * i))).ToArray();
+                var other = new HashSet<int>(); foreach (var m in all.Where(q => !mats.Contains(q.Mat) && q.N0 >= 0)) foreach (int i in idx(m)) other.Add(m.N0 + i * m.NS);
+                var src = (byte[])b.Clone(); bool changed = false, near = true; var done = new HashSet<int>(); var names = new List<string>(); double turnMax = 0, fovMax = 0; string why = note;
+                foreach (var m in all.Where(q => mats.Contains(q.Mat) && q.Count > 0 && q.N0 >= 0)) {
+                    bool top = m.Name.Contains("LODS0") || m.Name.Contains("LOD0"); var I = idx(m); var W = World(S, m.Bone); Func<int, V3> pos = i => Fwd(new V3(S16(src, m.P0 + i * m.PS) * m.Sc.X + m.Tr.X, S16(src, m.P0 + i * m.PS + 2) * m.Sc.Y + m.Tr.Y, S16(src, m.P0 + i * m.PS + 4) * m.Sc.Z + m.Tr.Z), W, 1);
+                    Func<int, V3> nor = i => Fwd(new V3(S16(src, m.P0 + i * m.PS + 6), S16(src, m.N0 + i * m.NS), S16(src, m.N0 + i * m.NS + 2)), W, 0).Unit;
+                    V3 c = new V3(), g = new V3(); double area = 0; for (int t = 0; t + 2 < I.Length; t += 3) { V3 p = pos(I[t]), q = pos(I[t + 1]), r = pos(I[t + 2]); var k = (q - p).Cross(r - p) * 0.5; double a = k.Len; if (k.Dot(nor(I[t]) + nor(I[t + 1]) + nor(I[t + 2])) < 0) k = k * -1; g = g + k; area += a; c = c + (p + q + r) * (a / 3); }
+                    if (area < 1e-7) continue; c = c * (1 / area); g = g.Unit; var u = I.Distinct().Where(i => nor(i).Dot(g) > 0.82).ToArray(); if (u.Length < 3) { why = "no flat glass"; if (top) near = false; continue; }
+                    if (u.Any(i => other.Contains(m.N0 + i * m.NS))) { why = "glass shares surface points with another part"; if (top) near = false; continue; }
+                    var view = c - eye; double D = view.Len; var v0 = view.Unit; if (g.Dot(v0) > -0.05) { why = "glass faces away from the driver"; if (top) near = false; continue; }
+                    bool outer = Math.Abs(c.X) > 0.45; double sgn = c.X < 0 ? -1 : 1; var across = new V3(g.Z, 0, -g.X).Unit; double wmin = u.Min(i => (pos(i) - c).Dot(across)), wmax = u.Max(i => (pos(i) - c).Dot(across)), w = wmax - wmin; double flat = w * Math.Abs(g.Dot(v0)) / D, R, F; V3 aim;
+                    if (outer) { R = opt.OuterRadius; F = flat + 2 * w / R; double tangent = half > 0 ? Math.Atan2(Math.Abs(c.X) - half, Math.Max(1, c.Z - rear)) : 0; aim = Dir(sgn * ((F * (0.5 - opt.OuterCarShare) - tangent) * 180 / Math.PI), opt.OuterPitch); }
+                    else { aim = haveWin ? (win - c).Unit : Dir(0, -3); double want = haveWin ? 2 * Math.Atan2(winW / 2, (win - c).Len) + opt.CentreMargin * Math.PI / 180 : 30 * Math.PI / 180; want = Math.Min(want, opt.CentreMaxFov * Math.PI / 180); R = want > flat + 0.01 ? Math.Max(0.6, 2 * w / (want - flat)) : 1e6; F = flat + 2 * w / R; }
+                    var n0 = (aim - v0).Unit; double turn = Math.Acos(Math.Max(-1, Math.Min(1, n0.Dot(g)))) * 180 / Math.PI; if (aim.Dot(g) < 0.1 || turn > 45) { why = "glass is modelled too far from a usable angle (" + turn.ToString("0") + " degrees)"; if (top) near = false; continue; }
+                    foreach (int i in u) { if (!done.Add(m.N0 + i * m.NS)) continue; var d = pos(i) - c; d = d - n0 * d.Dot(n0); var n = Back((n0 + d * (1 / R)).Unit, W).Unit; W16(b, m.P0 + i * m.PS + 6, n.X); W16(b, m.N0 + i * m.NS, n.Y); W16(b, m.N0 + i * m.NS + 2, n.Z); }
+                    changed = true; string nm = !outer ? "centre" : c.X < 0 ? "left" : "right"; if (!names.Contains(nm)) names.Add(nm); turnMax = Math.Max(turnMax, turn); if (m.Name.Contains("LODS0") || fovMax == 0) fovMax = F * 180 / Math.PI;
+                }
+                res.Add(new Result { Car = car, Entry = e.FullName, Mirror = string.Join("+", names), Note = why, Turn = turnMax, Fov = fovMax, Data = changed && near ? b : null });
+            }
+        }
+        return res;
+    }
+}
+}
