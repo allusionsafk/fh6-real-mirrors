@@ -1,8 +1,12 @@
 # FH6 Real Mirrors
 
-Cockpit mirrors for Forza Horizon 6 that are meant to work like mirrors: your own car's flank in the side mirrors, your own rear window in the centre one.
+Side mirrors for Forza Horizon 6's cockpit view that work like mirrors: you see your own car in them. Plus a complete cabin behind you when you look back.
 
-> **Status: experimental, not yet confirmed in the game.** The files build and check out on game build 6.498.592.0, but nobody has reported seeing them in a running game yet. See [What is not known](#what-is-not-known).
+![Side mirrors in the game: Audi RS 6 and Ferrari F50](docs/in-game.jpg)
+
+*In the game, on build 6.498.592.0, with ray-traced reflections on. Your own car is in the glass.*
+
+> **Status:** the side mirrors were seen working in two cars, an Audi RS 6 Avant and a Ferrari F50. The other cars are built the same way and checked file by file, not looked at one by one. The full cabins are new in 0.4.0 and not yet seen in the game.
 
 ![Calculated before and after views](docs/before-after-calculated.png)
 
@@ -12,16 +16,18 @@ Cockpit mirrors for Forza Horizon 6 that are meant to work like mirrors: your ow
 
 The stock mirrors are screens. One rear camera, which does not include your car, is shown on all of them. This tool changes two things in each car's mirror parts:
 
-1. **The glass.** It swaps the "show the rear camera" material for one of the game's own solid metal materials, set to zero roughness. That surface should show the game's ray-traced reflections, which include your car.
+1. **The glass.** It swaps the "show the rear camera" material for one of the game's own solid metal materials, set to zero roughness. That surface shows the game's ray-traced reflections, which include your car.
 2. **The aim.** Real glass must be aimed, and most of the modelled glass is not: many mirrors would show only tarmac, sky or the cabin roof. The tool finds the driver's eye position in each car and aims each mirror by changing the direction its surface faces, not its shape. Side mirrors get a gentle convex curve like real ones.
 
-The centre mirror is made slightly panoramic so the rear window fits. Real ones are flat, so that is a compromise.
+The centre mirror keeps the game's own rear camera unless you ask for `-Mirrors All`, which is experimental.
+
+### Full cabins
+
+In the driver's view the game leaves out parts nobody could see: seats, rear doors, the wall behind the seats. With a free look mod you see the road through those holes. Each car's part list says in which views a part is drawn, so 0.4.0 switches the driver's view on for the cabin and rear body parts the car already has: about 9,200 parts in 690 cars. Calculated for all cars, 63 parts would block your view or touch your head, and those stay hidden (`keep-hidden.csv`). Use `-NoCabin` to leave this out.
 
 ### Why mirrors used to be dark
 
-The game darkens reflections with a baked shadow map, and mirror glass sits deep in its housing. On the F50 it got about 20% of the light. Version 0.3.0 points the glass at a fully lit spot of the same map (`light-spots.csv`). Checked in the files of all 639 cars, not yet seen in the game.
-
-Only side mirrors are changed by default. The centre mirror is experimental: `-Mirrors All`.
+The game darkens reflections with a baked shadow map, and mirror glass sits deep in its housing. On the F50 it got about 20% of the light. Version 0.3.0 points the glass at a fully lit spot of the same map (`light-spots.csv`).
 
 ## Install
 
@@ -29,7 +35,7 @@ Only side mirrors are changed by default. The centre mirror is experimental: `-M
 2. Download the zip and unzip it.
 3. Double-click **Install**. Windows may ask whether to run it, because it came from the internet.
 
-It finds the game by itself, or asks you to choose the folder. It takes about a minute and 215 MB, and needs nothing beyond what Windows 10 or 11 includes.
+It finds the game by itself, or asks you to choose the folder. It takes about a minute and 260 MB, and needs nothing beyond what Windows 10 or 11 includes.
 
 To remove it, double-click **Uninstall**. After a game update, double-click **Install** again.
 
@@ -40,7 +46,7 @@ For more control, use PowerShell in the unzipped folder:
 ```powershell
 .\RealMirrors.ps1 Preview     # counts what would be built, writes nothing
 .\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24     # only some cars
-.\RealMirrors.ps1 Install -Mirrors Side     # or Centre
+.\RealMirrors.ps1 Install -NoCabin     # mirrors only; -OnlyCabin for cabins only
 .\RealMirrors.ps1 Check       # compares installed files with the install record
 ```
 
@@ -60,8 +66,8 @@ Nothing original. It builds from **your own** game files and adds new loose file
 
 ## What is not known
 
-- Whether the game reads loose files for single cars. If it doesn't, nothing changes.
-- Whether the game ray-traces your own car in cockpit view. If it doesn't, the glass will show a rougher or lower-rate reflection.
+- Whether the full cabins show up. If the game ignores the changed part lists, nothing changes.
+- How the other cars look. Two were seen.
 - Whether rear windows are see-through inside reflections. If they aren't, the centre mirror may show dark glass.
 - The effect on frame rate.
 

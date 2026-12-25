@@ -72,7 +72,8 @@ public static class Material {
     }
 }
 public class Result { public string Car, Entry, Mirror, Note; public double Turn, Fov; public byte[] Data; public uint Crc; }
-public class Options { public double OuterRadius = 1.4, OuterCarShare = 0.15, OuterPitch = -1.5, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 1f; public string Seat = "auto"; public Dictionary<string, float[]> Light = new Dictionary<string, float[]>();
+public class Options { public bool Cabin = true, Glass = true; public HashSet<string> Keep = new HashSet<string>(); public void LoadKeep(string f) { foreach (var l in File.ReadAllLines(f).Skip(1)) if (l.Length > 0) Keep.Add(l.Trim()); }
+    public double OuterRadius = 1.4, OuterCarShare = 0.15, OuterPitch = -1.5, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 1f; public string Seat = "auto"; public Dictionary<string, float[]> Light = new Dictionary<string, float[]>();
     public void LoadLight(string file) { foreach (var l in File.ReadLines(file)) { var c = l.Split(','); if (l.StartsWith("#") || c.Length < 3) continue; Light[c[0]] = new[] { float.Parse(c[1], CultureInfo.InvariantCulture), float.Parse(c[2], CultureInfo.InvariantCulture) }; } } }
 public static class Car {
     static readonly Regex Glass = new Regex(@"_fmnext\\specialcase\\mirror_(left|right|center)\.materialbin", RegexOptions.IgnoreCase);
@@ -89,7 +90,7 @@ public static class Car {
         for (int k = 0; k < n; k++) { int q = h + 8 + 20 * k, slot = BitConverter.ToInt32(b, q + 4), at; if (!vb.TryGetValue(BitConverter.ToInt32(b, q), out at)) continue; at += 16 + BitConverter.ToInt32(b, q + 12); if (slot == 0) { m.P0 = at; m.PS = BitConverter.ToInt32(b, q + 8); } else if (slot == 1) { m.N0 = at; m.NS = BitConverter.ToInt32(b, q + 8); } }
         m.Sc = new V3(BitConverter.ToSingle(b, e - 32), BitConverter.ToSingle(b, e - 28), BitConverter.ToSingle(b, e - 24)); m.Tr = new V3(BitConverter.ToSingle(b, e - 16), BitConverter.ToSingle(b, e - 12), BitConverter.ToSingle(b, e - 8)); return m;
     }
-    static byte[] Get(ZipArchiveEntry e) { using (var s = e.Open()) { var m = new MemoryStream((int)e.Length); s.CopyTo(m); return m.ToArray(); } }
+    internal static byte[] Get(ZipArchiveEntry e) { using (var s = e.Open()) { var m = new MemoryStream((int)e.Length); s.CopyTo(m); return m.ToArray(); } }
     // Car-space box of a part, from every mesh's own box carried through its bone.
     static bool Box(byte[] b, out V3 lo, out V3 hi) {
         var B = Bundle.Read(b); var S = Bones(b, B.First(x => x.Tag == "Skel")); lo = new V3(9e9, 9e9, 9e9); hi = new V3(-9e9, -9e9, -9e9); bool any = false;
@@ -146,6 +147,28 @@ public static class Car {
         return res;
     }
 }
+// The game does not draw every part of a car in the driver's view: seats, rear doors or the rear wall can be missing, because nobody could look back.
+// The car's part list (.carbin) holds, per part, the views it is drawn in: 1 outside, 2 driver's view, 0x20 driver's view without a steering wheel.
+// This switches the driver's views on for cabin and rear body parts the car already has. Nothing else in the file changes.
+public static class Cabin {
+    static readonly Regex Part = new Regex(@"^interior/(?!dash/|interiorlod/|steeringwheel/|interiorcabin/)|^exterior/(platform|doors|roof|trunk|engine|bumperr|sideskirts)/(body(livery)?_|doorsill|doorjamb|door[lr][fr]?_|roof_|trunk(bay|liner)?_|engine(bay)?_|wing(custom)?_|bumperr_|skirt[lr]_)");
+    public static Result Build(string zip, HashSet<string> keep) {
+        string car = Path.GetFileNameWithoutExtension(zip); if (car.IndexOf("_Traffic_", StringComparison.OrdinalIgnoreCase) >= 0) return null;
+        using (var z = ZipFile.OpenRead(zip)) {
+            var loc = z.Entries.FirstOrDefault(e => e.FullName.Equals("Locators.xml", StringComparison.OrdinalIgnoreCase)); if (loc == null || Encoding.UTF8.GetString(Car.Get(loc)).IndexOf("carLocator_seatCam", StringComparison.Ordinal) < 0) return null;
+            var list = z.Entries.Where(e => e.FullName.IndexOf('/') < 0 && e.FullName.EndsWith(".carbin", StringComparison.OrdinalIgnoreCase)).ToList(); if (list.Count != 1) return null;
+            var b = Car.Get(list[0]); int n = 0, seen = 0; var text = Encoding.GetEncoding(28591).GetString(b);
+            for (int end = text.IndexOf(".modelbin", StringComparison.OrdinalIgnoreCase); end >= 0; end = text.IndexOf(".modelbin", end + 1, StringComparison.OrdinalIgnoreCase)) {
+                // length, path, 16 floats, 2 bytes of detail levels, length, bone name, 3 bytes, views
+                int e = end + 9, start = -1; for (int k = 20; k < 260 && e - k >= 4; k++) if (BitConverter.ToInt32(b, e - k - 4) == k) { start = e - k; break; }
+                if (start < 0 || e + 70 > b.Length) continue; int bone = BitConverter.ToInt32(b, e + 66); if (bone < 0 || bone > 64 || e + 74 + bone > b.Length) continue;
+                string path = text.Substring(start, e - start).ToLowerInvariant(); int cut = path.LastIndexOf("\\scene\\", StringComparison.Ordinal); if (cut < 0) continue; path = path.Substring(cut + 7).Replace('\\', '/'); seen++;
+                int at = e + 73 + bone; if ((b[at] & 1) == 0 || (b[at] & 0x22) == 0x22 || !Part.IsMatch(path) || keep.Contains(car.ToLowerInvariant() + "," + path)) continue; b[at] |= 0x22; n++;
+            }
+            if (seen < 10 || n == 0) return null; return new Result { Car = car, Entry = list[0].FullName, Mirror = "cabin", Data = b, Note = n + " parts" };
+        }
+    }
+}
 public class Made { public string Path, Sha256, Mirror; public long Bytes; }
 // Builds many cars in the background so the script can show progress. First run lists; a second run with Want writes exactly that list.
 public class Batch {
@@ -163,9 +186,10 @@ public class Batch {
     }
     void Note(string s) { lock (Notes) Notes.Add(s); }
     void One(string zip, string root, Options opt, string mode, System.Collections.IDictionary want, byte[] label) {
-        foreach (var x in Car.Build(zip, opt, label)) {
+        var made = opt.Glass ? Car.Build(zip, opt, label) : new List<Result>(); if (opt.Cabin) { var c = Cabin.Build(zip, opt.Keep); if (c != null) made.Add(c); }
+        foreach (var x in made) {
             if (x.Data == null) { if (want == null) Note(x.Car + ": " + Path.GetFileName(x.Entry) + ": " + x.Note); continue; }
-            if ((mode == "Side" && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre")) continue;
+            if (x.Mirror != "cabin" && ((mode == "Side" && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre"))) continue;
             string rel = x.Car + "\\" + x.Entry.Replace('/', '\\'), p = Path.Combine(root, rel), sha = Sha(x.Data);
             if (want == null) { if (File.Exists(p)) { Note(rel + ": another mod already has this file, left alone"); continue; } }
             else { if (!want.Contains(rel) || (string)want[rel] != sha) continue; Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p + Temp, x.Data); File.Move(p + Temp, p); } // a half-written file never gets the real name, and an existing file is never replaced
