@@ -2,3 +2,5 @@
 *.materialbin
 *.zip
 *.manifest.json
+game-folder.txt
+/dist/

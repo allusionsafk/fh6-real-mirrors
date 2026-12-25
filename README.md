@@ -17,24 +17,26 @@ The stock mirrors are screens. One rear camera, which does not include your car,
 
 The centre mirror is made slightly panoramic so the rear window fits. Real ones are flat, so that is a compromise.
 
-## Requirements
+## Install
 
-- Forza Horizon 6 on PC, with **Ray Traced Reflections on** (High or better)
-- [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows)
-- About 400 MB free for every car
+1. Turn on **Ray Traced Reflections** (High or better) in the game, then close the game.
+2. Download the zip and unzip it.
+3. Double-click **Install**. Windows may ask whether to run it, because it came from the internet.
 
-## Use
+It finds the game by itself, or asks you to choose the folder. It takes about a minute and 400 MB, and needs nothing beyond what Windows 10 or 11 includes.
 
-Close the game, then in PowerShell 7:
+To remove it, double-click **Uninstall**. After a game update, double-click **Install** again.
+
+## Settings
+
+For more control, use PowerShell in the unzipped folder:
 
 ```powershell
 .\RealMirrors.ps1 Preview     # counts what would be built, writes nothing
-.\RealMirrors.ps1 Install     # every car, about half a minute
+.\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24     # only some cars
+.\RealMirrors.ps1 Install -Mirrors Side     # or Centre
 .\RealMirrors.ps1 Check       # compares installed files with the install record
-.\RealMirrors.ps1 Undo        # removes exactly what was installed
 ```
-
-If your game is somewhere unusual, add `-Game "D:\...\Forza Horizon 6"`. To try a few cars first: `Install -Car FER_F40_87,NIS_GTRNISMO_24`. For only the side or centre mirrors: `-Mirrors Side` or `-Mirrors Centre`.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -44,11 +46,11 @@ If your game is somewhere unusual, add `-Game "D:\...\Forza Horizon 6"`. To try 
 | `-EyeUp`, `-EyeForward` | 0 | move the assumed eye position, in metres, if you use a camera mod |
 | `-Brightness` | 0.85 | how bright the glass is |
 
-The defaults are my choices, not measurements of real cars. Run Undo, then Install again to change them.
+The defaults are my choices, not measurements of real cars. Install again with new values to change them.
 
 ## What it touches
 
-Nothing original. It builds from **your own** game files and adds new loose files under `mediapc\Cars`. It never replaces a file that is already there, skips cars that another mod replaces whole, and records a hash of every file. No game files are included in this repository. After a game update, run Undo and then Install.
+Nothing original. It builds from **your own** game files and adds new loose files under `mediapc\Cars`. It never replaces a file that is already there, skips cars that another mod replaces whole, and records a hash of every file. No game files are included in this repository. It won't run while the game is open.
 
 ## What is not known
 

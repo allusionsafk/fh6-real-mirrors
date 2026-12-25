@@ -1,80 +1,104 @@
-#requires -Version 7.2
 <#
-Real Mirrors for Forza Horizon 6. Turns the cockpit mirror glass into real, ray-traced glass aimed at the driver's eye.
-Everything is built on your PC from your own game files. New loose files go in "mediapc"; no original file is changed.
+Real Mirrors for Forza Horizon 6. Most people only need to double-click Install.cmd or Uninstall.cmd.
+
+Turns the cockpit mirror glass into real, ray-traced glass aimed at the driver's eye. Everything is built on your PC from
+your own game files. New loose files go in "mediapc"; no original file is changed. Works in the PowerShell that Windows includes.
 
   .\RealMirrors.ps1 Preview            count what would be built, write nothing
-  .\RealMirrors.ps1 Install            build and install for every car
+  .\RealMirrors.ps1 Install            build and install for every car (replaces an earlier install of this mod)
   .\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24
   .\RealMirrors.ps1 Check              compare every installed file with the record made at install
   .\RealMirrors.ps1 Undo               remove exactly the files this tool installed
 #>
 param([ValidateSet('Preview', 'Install', 'Check', 'Undo')][string]$Action = 'Preview', [string]$Game, [string[]]$Car, [ValidateSet('All', 'Side', 'Centre')][string]$Mirrors = 'All',
-    [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.15, [double]$SidePitch = -1.5, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 0.85, [int]$KeepFreeGB = 5)
-$ErrorActionPreference = 'Stop'; $record = 'RealMirrors.manifest.json'
-if (-not $Game) { $Game = @('C:\Games\Forza Horizon 6', 'C:\Program Files (x86)\Steam\steamapps\common\ForzaHorizon6', 'C:\XboxGames\Forza Horizon 6\Content') | Where-Object { Test-Path "$_\forzahorizon6.exe" } | Select-Object -First 1 }
-if (-not $Game -or -not (Test-Path -LiteralPath "$Game\media\Cars")) { throw 'Game folder not found. Pass it with -Game "D:\...\Forza Horizon 6".' }
-$Game = (Resolve-Path -LiteralPath $Game).Path; $root = Join-Path $Game 'mediapc\Cars'; $manifest = Join-Path $Game "mediapc\$record"
-function Assert-Closed { if (Get-Process forzahorizon6 -ErrorAction SilentlyContinue) { throw 'Forza Horizon 6 is running. Close it first.' } }
+    [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.15, [double]$SidePitch = -1.5, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 0.85, [int]$KeepFreeGB = 5,
+    [switch]$Friendly) # Friendly = started by double-click: short messages, and a folder window if the game is not found
+$ErrorActionPreference = 'Stop'; $version = '0.2.0'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
+function Test-Game([string]$p) { $p -and (Test-Path -LiteralPath (Join-Path $p $exe)) -and (Test-Path -LiteralPath (Join-Path $p 'media\Cars')) }
+function Find-Game {
+    if (Test-Path -LiteralPath $remember) { $p = (Get-Content -LiteralPath $remember -TotalCount 1 -Encoding UTF8); if (Test-Game $p) { return $p } }
+    $look = New-Object Collections.Generic.List[string]
+    # Steam: every library folder Steam knows about
+    foreach ($k in 'HKCU:\Software\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam') {
+        $v = Get-ItemProperty -Path $k -ErrorAction SilentlyContinue; $s = if ($v.SteamPath) { $v.SteamPath } else { $v.InstallPath }; if (-not $s) { continue }
+        $libs = @($s); $vdf = Join-Path $s 'steamapps\libraryfolders.vdf'
+        if (Test-Path -LiteralPath $vdf) { $libs += @([regex]::Matches([IO.File]::ReadAllText($vdf), '"path"\s+"([^"]+)"') | ForEach-Object { $_.Groups[1].Value.Replace('\\', '\') }) }
+        foreach ($l in $libs) { $c = "$l\steamapps\common"; if (Test-Path -LiteralPath $c) { Get-ChildItem -LiteralPath $c -Directory -Filter '*Forza*' -ErrorAction SilentlyContinue | ForEach-Object { $look.Add($_.FullName) } } }
+    }
+    # Xbox app and common hand-picked places, on every fixed drive
+    foreach ($d in [IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady }) {
+        foreach ($f in 'XboxGames', 'Games', 'SteamLibrary\steamapps\common') { $c = Join-Path $d.Name $f; if (Test-Path -LiteralPath $c) { Get-ChildItem -LiteralPath $c -Directory -Filter '*Forza*' -ErrorAction SilentlyContinue | ForEach-Object { $look.Add($_.FullName); $look.Add("$($_.FullName)\Content") } } }
+    }
+    $look | Where-Object { Test-Game $_ } | Select-Object -First 1
+}
+if (-not $Game) { $Game = Find-Game }
+if (-not (Test-Game $Game) -and $Friendly) {
+    'I could not find Forza Horizon 6. Choose its folder in the window that just opened (the folder with forzahorizon6.exe in it).'
+    Add-Type -AssemblyName System.Windows.Forms; $w = New-Object Windows.Forms.FolderBrowserDialog; $w.Description = 'Choose the Forza Horizon 6 folder (the one with forzahorizon6.exe in it)'; $w.ShowNewFolderButton = $false
+    $top = New-Object Windows.Forms.Form; $top.TopMost = $true; if ($w.ShowDialog($top) -eq 'OK') { $Game = $w.SelectedPath; if (-not (Test-Game $Game) -and (Test-Game "$Game\Content")) { $Game = "$Game\Content" } }; $top.Dispose()
+}
+if (-not (Test-Game $Game)) { throw 'Forza Horizon 6 was not found there. Nothing was changed.' }
+$Game = (Resolve-Path -LiteralPath $Game).ProviderPath.TrimEnd('\'); if ($Friendly) { try { [IO.File]::WriteAllText($remember, $Game) } catch { } }
+$root = Join-Path $Game 'mediapc\Cars'; $manifest = Join-Path $Game 'mediapc\RealMirrors.manifest.json'
+"Game: $Game"
+function Assert-Closed { foreach ($p in Get-Process forzahorizon6 -ErrorAction SilentlyContinue) { $at = try { $p.Path } catch { $null }; if (-not $at -or (Split-Path $at) -eq $Game) { throw 'Forza Horizon 6 is running. Close it, then try again. Nothing was changed.' } } }
+function Get-Sha([string]$p) { $s = [Security.Cryptography.SHA256]::Create(); $f = [IO.File]::OpenRead($p); try { [BitConverter]::ToString($s.ComputeHash($f)).Replace('-', '') } finally { $f.Dispose(); $s.Dispose() } }
+function Get-Build { (Get-Item -LiteralPath (Join-Path $Game $exe)).VersionInfo.FileVersion }
+function Get-Record { if (Test-Path -LiteralPath $manifest) { [IO.File]::ReadAllText($manifest) | ConvertFrom-Json } }
+function Save-Record($m) { [IO.File]::WriteAllText($manifest, ($m | ConvertTo-Json -Depth 5)) }
 function Get-Inside([string]$rel) { $p = [IO.Path]::GetFullPath((Join-Path $root $rel)); if (-not $p.StartsWith($root + '\', 'OrdinalIgnoreCase')) { throw "Unsafe path in the record: $rel" }; $p }
-function Remove-Installed($files) {
+function Get-Wrong($files) { foreach ($f in $files) { $p = Get-Inside $f.path; if (-not [IO.File]::Exists($p)) { "missing: $($f.path)" } elseif ((Get-Sha $p) -ne $f.sha256) { "changed: $($f.path)" } } }
+function Remove-Install($m) {
+    # Deletes only files that still match the record. Files edited since are kept and stay in the record.
     $kept = @(); $dirs = @{}
-    foreach ($f in $files) { $p = Get-Inside $f.path; if (-not (Test-Path -LiteralPath $p)) { continue }; if ((Get-FileHash -LiteralPath $p).Hash -ne $f.sha256) { $kept += $f; continue }; Remove-Item -LiteralPath $p -Force; $d = Split-Path $p; while ($d.Length -gt $root.Length) { $dirs[$d] = 1; $d = Split-Path $d } }
-    foreach ($d in $dirs.Keys | Sort-Object Length -Descending) { if ((Test-Path -LiteralPath $d) -and -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $d -Force } }
+    foreach ($f in $m.files) { $p = Get-Inside $f.path; $part = $p + '.realmirrors-part'; if ([IO.File]::Exists($part)) { [IO.File]::Delete($part) }
+        if ([IO.File]::Exists($p)) { if ((Get-Sha $p) -ne $f.sha256) { $kept += $f; continue }; [IO.File]::Delete($p) }
+        $d = [IO.Path]::GetDirectoryName($p); while ($d.Length -gt $root.Length) { $dirs[$d] = 1; $d = [IO.Path]::GetDirectoryName($d) } }
+    foreach ($d in @($dirs.Keys) | Sort-Object Length -Descending) { if ([IO.Directory]::Exists($d) -and -not @([IO.Directory]::GetFileSystemEntries($d)).Count) { [IO.Directory]::Delete($d) } }
+    if ($kept.Count) { $m.files = $kept; Save-Record $m } else { [IO.File]::Delete($manifest) }
     , $kept
 }
-if ($Action -in 'Check', 'Undo') {
-    if (-not (Test-Path -LiteralPath $manifest)) { 'Real Mirrors is not installed.'; return }
-    $m = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
-    if ($Action -eq 'Check') {
-        $bad = @($m.files | ForEach-Object -ThrottleLimit 8 -Parallel { $p = Join-Path $using:root $_.path; if (-not (Test-Path -LiteralPath $p)) { "missing: $($_.path)" } elseif ((Get-FileHash -LiteralPath $p).Hash -ne $_.sha256) { "changed: $($_.path)" } })
-        $b = (Get-Item -LiteralPath "$Game\forzahorizon6.exe").VersionInfo.FileVersion; if ($b -ne $m.gameBuild) { "The game was updated ($($m.gameBuild) -> $b). Run Undo, then Install again." }
-        "$($m.files.Count) files recorded, $($bad.Count) missing or changed."; $bad | Select-Object -First 20; return
-    }
-    Assert-Closed; $kept = Remove-Installed $m.files
-    if ($kept.Count) { $m.files = $kept; $m | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifest; "Removed, except $($kept.Count) files that were changed after install:"; $kept.path } else { Remove-Item -LiteralPath $manifest -Force; "Removed all $($m.files.Count) files. The game's own mirrors are back." }
+if ($Action -eq 'Check') {
+    $m = Get-Record; if (-not $m) { 'Real Mirrors is not installed.'; return }
+    $bad = @(Get-Wrong $m.files); $b = Get-Build; if ($b -ne $m.gameBuild) { "The game was updated ($($m.gameBuild) -> $b). Install again to rebuild the mirrors." }
+    "$(@($m.files).Count) files recorded, $($bad.Count) missing or changed."; $bad | Select-Object -First 20; return
+}
+if ($Action -eq 'Undo') {
+    $m = Get-Record; if (-not $m) { 'Real Mirrors is not installed, so there is nothing to remove.'; return }
+    Assert-Closed; $n = @($m.files).Count; 'Removing...'; $kept = Remove-Install $m
+    if ($kept.Count) { "Removed, except files that were changed after install:"; $kept | ForEach-Object { $_.path } } else { "Done. Removed all $n mirror files. The game's own mirrors are back." }
     return
 }
-if (-not ('RealMirrors.Car' -as [type])) { Add-Type -Path "$PSScriptRoot\MirrorCore.cs" -ReferencedAssemblies System.IO.Compression, System.IO.Compression.ZipFile, System.Linq, System.Collections, System.Text.RegularExpressions, System.Runtime }
-if ($Action -eq 'Install') { Assert-Closed; if (Test-Path -LiteralPath $manifest) { throw 'Real Mirrors is already installed. Run Undo first.' } }
-$z = [IO.Compression.ZipFile]::OpenRead("$Game\media\Cars\_library\Materials.zip")
-try { $s = $z.GetEntry('_fmnext/label/label_ch1.materialbin').Open(); $ms = [IO.MemoryStream]::new(); $s.CopyTo($ms); $label = $ms.ToArray() } finally { $z.Dispose() }
-$o = [RealMirrors.Options]::new(); $o.OuterRadius = $SideRadius; $o.OuterCarShare = $OwnCarShare; $o.OuterPitch = $SidePitch; $o.Seat = $Seat; $o.EyeUp = $EyeUp; $o.EyeForward = $EyeForward; $o.Tint = $Brightness
-$Car = @($Car | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); $zips = Get-ChildItem -LiteralPath "$Game\media\Cars" -Filter *.zip | Where-Object { -not $Car -or $_.BaseName -in $Car }
-if (-not $zips) { throw 'No matching cars.' }
+$write = $Action -eq 'Install'
+# The builder is only needed from here on; Check and Uninstall work without it.
+if (-not ('RealMirrors.Batch' -as [type])) { if ($PSVersionTable.PSVersion.Major -ge 6) { Add-Type -Path "$PSScriptRoot\MirrorCore.cs" } else { Add-Type -Path "$PSScriptRoot\MirrorCore.cs" -ReferencedAssemblies System.Core, System.IO.Compression, System.IO.Compression.FileSystem } }
+if (-not $write -and (Get-Record)) { 'Real Mirrors is installed, so this only counts parts it does not already have. Use Check to look at the install.' }
+$o = New-Object RealMirrors.Options; $o.OuterRadius = $SideRadius; $o.OuterCarShare = $OwnCarShare; $o.OuterPitch = $SidePitch; $o.Seat = $Seat; $o.EyeUp = $EyeUp; $o.EyeForward = $EyeForward; $o.Tint = $Brightness
+$Car = @($Car | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); $zips = @(Get-ChildItem -LiteralPath "$Game\media\Cars" -Filter *.zip | Where-Object { -not $Car.Count -or $_.BaseName -in $Car })
+if (-not $zips.Count) { throw 'No matching cars. Nothing was changed.' }
+if ($write) {
+    Assert-Closed
+    $free = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Game))).AvailableFreeSpace; if ($free -lt ($KeepFreeGB * 1GB + 500MB)) { throw "Not enough free space: this needs about 400 MB and leaves at least $KeepFreeGB GB free. Nothing was changed." }
+    $m = Get-Record; if ($m) { 'Removing the earlier install first...'; $kept = Remove-Install $m; if ($kept.Count) { throw "$($kept.Count) earlier mirror files were changed by something else, for example $($kept[0].path). Delete or move them, then try again." } }
+}
 # A whole-car package in mediapc would hide or fight with loose files, so those cars are left alone.
-$taken = @(Get-ChildItem -LiteralPath $root -Filter *.zip -ErrorAction SilentlyContinue | ForEach-Object BaseName)
-$write = $Action -eq 'Install'; if ($write -and (Get-PSDrive ($Game.Substring(0, 1))).Free -lt ($KeepFreeGB * 1GB + 500MB)) { throw "Less than $KeepFreeGB GB would be left free. Free some space or install fewer cars with -Car." }
-$notes = [Collections.Concurrent.ConcurrentBag[object]]::new()
-function Build-All($wanted) {
-    # Without $wanted: list what would be made. With $wanted (path -> hash): write exactly those files, never over an existing one.
-    $done = [Collections.Concurrent.ConcurrentBag[object]]::new()
-    $zips | Where-Object BaseName -notin $taken | ForEach-Object -ThrottleLimit ([Math]::Min(12, [Environment]::ProcessorCount)) -Parallel {
-        $d = $using:done; $n = $using:notes; $mode = $using:Mirrors; $want = $using:wanted; $base = $using:root; $name = $_.BaseName
-        try {
-            foreach ($r in [RealMirrors.Car]::Build($_.FullName, $using:o, $using:label)) {
-                if (-not $r.Data) { if (-not $want) { $n.Add("$($r.Car): $($r.Entry | Split-Path -Leaf): $($r.Note)") }; continue }
-                if (($mode -eq 'Side' -and $r.Mirror -match 'centre') -or ($mode -eq 'Centre' -and $r.Mirror -ne 'centre')) { continue }
-                $rel = "$($r.Car)\$($r.Entry.Replace('/', '\'))"; $p = Join-Path $base $rel; $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($r.Data))
-                if (-not $want) { if (Test-Path -LiteralPath $p) { $n.Add("${rel}: another mod already has this file, left alone"); continue } }
-                elseif ($want[$rel] -ne $hash) { continue }
-                else { $null = [IO.Directory]::CreateDirectory((Split-Path $p)); $f = [IO.File]::Open($p, 'CreateNew'); try { $f.Write($r.Data, 0, $r.Data.Length) } finally { $f.Dispose() } }
-                $d.Add([pscustomobject]@{ path = $rel; sha256 = $hash; bytes = $r.Data.Length; mirror = $r.Mirror })
-            }
-        } catch { $n.Add("${name}: $($_.Exception.Message)") }
-    }
-    , @($done | Sort-Object path)
+$taken = @(Get-ChildItem -LiteralPath $root -Filter *.zip -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName }); $paths = [string[]]@($zips | Where-Object { $_.BaseName -notin $taken } | ForEach-Object { $_.FullName })
+function Invoke-Batch($want, $text) {
+    $r = [RealMirrors.Batch]::Start("$Game\media\Cars\_library\Materials.zip", $paths, $root, $o, $Mirrors, $want)
+    while (-not $r.Finished) { Write-Progress -Activity 'Real Mirrors' -Status "$text ($($r.Done) of $($r.Total) cars)" -PercentComplete (100 * $r.Done / [Math]::Max(1, $r.Total)); Start-Sleep -Milliseconds 150 }
+    Write-Progress -Activity 'Real Mirrors' -Completed; $r
 }
-$files = Build-All $null; $cars = @($files | ForEach-Object { ($_.path -split '\\')[0] } | Select-Object -Unique)
-if ($write -and $files) {
+if ($write) { 'Building mirrors from your own game files. This takes about half a minute...' }
+$plan = Invoke-Batch $null 'Measuring mirrors'; $files = @($plan.Files); $notes = @($plan.Notes)
+if ($write -and $files.Count) {
     # The record is saved before the first file, so Undo works even if this is interrupted.
-    $null = [IO.Directory]::CreateDirectory($root)
-    [ordered]@{ tool = 'Real Mirrors'; version = '0.1.0'; installed = (Get-Date -Format o); gameBuild = (Get-Item -LiteralPath "$Game\forzahorizon6.exe").VersionInfo.FileVersion; files = $files } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $manifest
-    $want = @{}; $files | ForEach-Object { $want[$_.path] = $_.sha256 }; $null = Build-All $want
-    $bad = @($files | ForEach-Object -ThrottleLimit 8 -Parallel { $p = Join-Path $using:root $_.path; if (-not (Test-Path -LiteralPath $p) -or (Get-FileHash -LiteralPath $p).Hash -ne $_.sha256) { $_.path } })
-    if ($bad) { throw "$($bad.Count) files did not verify, for example $($bad[0]). Run Undo." }
+    $null = [IO.Directory]::CreateDirectory($root); $list = @($files | ForEach-Object { [pscustomobject]@{ path = $_.Path; sha256 = $_.Sha256; bytes = $_.Bytes; mirror = $_.Mirror } })
+    Save-Record ([ordered]@{ tool = 'Real Mirrors'; version = $version; installed = (Get-Date -Format o); gameBuild = Get-Build; files = $list })
+    $want = @{}; foreach ($f in $files) { $want[$f.Path] = $f.Sha256 }; $made = Invoke-Batch $want 'Installing'; $bad = @(Get-Wrong $list)
+    if ($bad.Count) { throw "$($bad.Count) files did not install correctly ($($bad[0])). $(@($made.Notes)[0]) Run Uninstall, then try again." }
 }
-"$(if ($write) { 'Installed' } else { 'Would install' }) $($files.Count) mirror files for $($cars.Count) of $(@($zips).Count) cars, $([math]::Round(($files | Measure-Object bytes -Sum).Sum / 1MB)) MB."
-if ($taken) { "Left alone because another mod replaces the whole car: $(@($zips.BaseName | Where-Object { $_ -in $taken }) -join ', ')" }
-if ($notes.Count) { "$($notes.Count) parts keep the game's own mirror. First few:"; $notes | Sort-Object | Select-Object -First 8 }
-if ($write) { 'In the game: Settings > Graphics > Ray Traced Reflections must be on (High or better). To go back: .\RealMirrors.ps1 Undo' }
+$cars = @($files | ForEach-Object { $_.Path.Split('\')[0] } | Select-Object -Unique).Count; $mb = [math]::Round(($files | Measure-Object Bytes -Sum).Sum / 1MB)
+"$(if ($write) { 'Done. Installed' } else { 'Would install' }) $($files.Count) mirror files for $cars of $($zips.Count) cars ($mb MB)."
+$skipped = @($zips | Where-Object { $_.BaseName -in $taken } | ForEach-Object { $_.BaseName }); if ($skipped.Count) { "Left alone because another mod replaces the whole car: $($skipped -join ', ')" }
+if ($notes.Count) { if ($Friendly) { "$($notes.Count) parts keep the game's own mirror." } else { "$($notes.Count) parts keep the game's own mirror. First few:"; $notes | Select-Object -First 8 } }
+if ($write) { 'In the game, turn Ray Traced Reflections on (High or better).' }

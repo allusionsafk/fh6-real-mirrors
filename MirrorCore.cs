@@ -1,5 +1,5 @@
 // Forza Horizon 6 mirror builder. Reads the player's own game files, writes new loose files, never edits an original.
-using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Linq; using System.Text; using System.Text.RegularExpressions; using System.Globalization;
+using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Linq; using System.Text; using System.Text.RegularExpressions; using System.Globalization; using System.Threading; using System.Threading.Tasks; using System.Security.Cryptography;
 namespace RealMirrors {
 public struct V3 {
     public double X, Y, Z; public V3(double x, double y, double z) { X = x; Y = y; Z = z; }
@@ -140,6 +140,33 @@ public static class Car {
             }
         }
         return res;
+    }
+}
+public class Made { public string Path, Sha256, Mirror; public long Bytes; }
+// Builds many cars in the background so the script can show progress. First run lists; a second run with Want writes exactly that list.
+public class Batch {
+    public int Done, Total; public volatile bool Finished; public List<Made> Files = new List<Made>(); public List<string> Notes = new List<string>();
+    public const string Temp = ".realmirrors-part";
+    public static string Sha(byte[] d) { using (var s = SHA256.Create()) return BitConverter.ToString(s.ComputeHash(d)).Replace("-", ""); }
+    static byte[] Label(string materials) { using (var z = ZipFile.OpenRead(materials)) using (var s = z.GetEntry("_fmnext/label/label_ch1.materialbin").Open()) { var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); } }
+    public static Batch Start(string materials, string[] zips, string root, Options opt, string mode, System.Collections.IDictionary want) {
+        var r = new Batch { Total = zips.Length }; var label = Label(materials);
+        var t = new Thread(() => {
+            try { Parallel.ForEach(zips, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Math.Min(12, Environment.ProcessorCount)) }, zip => { try { r.One(zip, root, opt, mode, want, label); } catch (Exception e) { r.Note(Path.GetFileNameWithoutExtension(zip) + ": " + e.Message); } Interlocked.Increment(ref r.Done); }); }
+            catch (Exception e) { r.Note(e.Message); }
+            r.Files.Sort((a, b) => string.CompareOrdinal(a.Path, b.Path)); r.Notes.Sort(string.CompareOrdinal); r.Finished = true;
+        }); t.IsBackground = true; t.Start(); return r;
+    }
+    void Note(string s) { lock (Notes) Notes.Add(s); }
+    void One(string zip, string root, Options opt, string mode, System.Collections.IDictionary want, byte[] label) {
+        foreach (var x in Car.Build(zip, opt, label)) {
+            if (x.Data == null) { if (want == null) Note(x.Car + ": " + Path.GetFileName(x.Entry) + ": " + x.Note); continue; }
+            if ((mode == "Side" && x.Mirror.Contains("centre")) || (mode == "Centre" && x.Mirror != "centre")) continue;
+            string rel = x.Car + "\\" + x.Entry.Replace('/', '\\'), p = Path.Combine(root, rel), sha = Sha(x.Data);
+            if (want == null) { if (File.Exists(p)) { Note(rel + ": another mod already has this file, left alone"); continue; } }
+            else { if (!want.Contains(rel) || (string)want[rel] != sha) continue; Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p + Temp, x.Data); File.Move(p + Temp, p); } // a half-written file never gets the real name, and an existing file is never replaced
+            lock (Files) Files.Add(new Made { Path = rel, Sha256 = sha, Mirror = x.Mirror, Bytes = x.Data.Length });
+        }
     }
 }
 }
