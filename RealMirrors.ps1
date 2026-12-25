@@ -2,20 +2,21 @@
 Real Mirrors for Forza Horizon 6. Most people only need to double-click Install.cmd or Uninstall.cmd.
 
 Turns the side mirror glass (and with -Mirrors All the centre mirror) into real, ray-traced glass aimed at the driver's eye. Everything is built on your PC from
-your own game files. It also makes the game draw the whole cabin in the driver's view, so looking back shows seats and doors instead of holes.
+your own game files. It also makes the game draw the whole cabin in the driver's view, so looking back shows seats and doors instead of holes (cabin-parts.csv).
 New loose files go in "mediapc"; no original file is changed. Works in the PowerShell that Windows includes.
 
   .\RealMirrors.ps1 Preview            count what would be built, write nothing
   .\RealMirrors.ps1 Install            build and install for every car (replaces an earlier install of this mod)
   .\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24
   .\RealMirrors.ps1 Install -NoCabin   mirrors only (-OnlyCabin: cabin only)
+  .\RealMirrors.ps1 Install -CabinCar FER_F50_95   full cabin in these cars only
   .\RealMirrors.ps1 Check              compare every installed file with the record made at install
   .\RealMirrors.ps1 Undo               remove exactly the files this tool installed
 #>
 param([ValidateSet('Preview', 'Install', 'Check', 'Undo')][string]$Action = 'Preview', [string]$Game, [string[]]$Car, [ValidateSet('All', 'Side', 'Centre')][string]$Mirrors = 'Side',
-    [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.15, [double]$SidePitch = -1.5, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 1, [int]$KeepFreeGB = 5, [switch]$NoCabin, [switch]$OnlyCabin,
+    [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.15, [double]$SidePitch = -1.5, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 1, [int]$KeepFreeGB = 5, [switch]$NoCabin, [string[]]$CabinCar, [switch]$OnlyCabin,
     [switch]$Friendly) # Friendly = started by double-click: short messages, and a folder window if the game is not found
-$ErrorActionPreference = 'Stop'; $version = '0.4.0'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
+$ErrorActionPreference = 'Stop'; $version = '0.4.1'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
 function Test-Game([string]$p) { $p -and (Test-Path -LiteralPath (Join-Path $p $exe)) -and (Test-Path -LiteralPath (Join-Path $p 'media\Cars')) }
 function Find-Game {
     if (Test-Path -LiteralPath $remember) { $p = (Get-Content -LiteralPath $remember -TotalCount 1 -Encoding UTF8); if (Test-Game $p) { return $p } }
@@ -75,7 +76,7 @@ $write = $Action -eq 'Install'
 # The builder is only needed from here on; Check and Uninstall work without it.
 if (-not ('RealMirrors.Batch' -as [type])) { if ($PSVersionTable.PSVersion.Major -ge 6) { Add-Type -Path "$PSScriptRoot\MirrorCore.cs" } else { Add-Type -Path "$PSScriptRoot\MirrorCore.cs" -ReferencedAssemblies System.Core, System.IO.Compression, System.IO.Compression.FileSystem } }
 if (-not $write -and (Get-Record)) { 'Real Mirrors is installed, so this only counts parts it does not already have. Use Check to look at the install.' }
-$o = New-Object RealMirrors.Options; $o.OuterRadius = $SideRadius; $o.OuterCarShare = $OwnCarShare; $o.OuterPitch = $SidePitch; $o.Seat = $Seat; $o.EyeUp = $EyeUp; $o.EyeForward = $EyeForward; $o.Tint = $Brightness; $o.LoadLight("$PSScriptRoot\light-spots.csv"); $o.LoadKeep("$PSScriptRoot\keep-hidden.csv"); $o.Cabin = -not $NoCabin; $o.Glass = -not $OnlyCabin
+$o = New-Object RealMirrors.Options; $o.OuterRadius = $SideRadius; $o.OuterCarShare = $OwnCarShare; $o.OuterPitch = $SidePitch; $o.Seat = $Seat; $o.EyeUp = $EyeUp; $o.EyeForward = $EyeForward; $o.Tint = $Brightness; $o.LoadLight("$PSScriptRoot\light-spots.csv"); $o.LoadParts("$PSScriptRoot\cabin-parts.csv", [string[]]@($CabinCar | ForEach-Object { $_ -split ',' } | Where-Object { $_ })); $o.Cabin = -not $NoCabin; $o.Glass = -not $OnlyCabin
 $Car = @($Car | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); $zips = @(Get-ChildItem -LiteralPath "$Game\media\Cars" -Filter *.zip | Where-Object { -not $Car.Count -or $_.BaseName -in $Car })
 if (-not $zips.Count) { throw 'No matching cars. Nothing was changed.' }
 if ($write) {

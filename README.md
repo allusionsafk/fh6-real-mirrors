@@ -6,7 +6,7 @@ Side mirrors for Forza Horizon 6's cockpit view that work like mirrors: you see 
 
 *In the game, on build 6.498.592.0, with ray-traced reflections on. Your own car is in the glass.*
 
-> **Status:** the side mirrors were seen working in two cars, an Audi RS 6 Avant and a Ferrari F50. The other cars are built the same way and checked file by file, not looked at one by one. The full cabins are new in 0.4.0 and not yet seen in the game.
+> **Status:** the side mirrors were seen working in two cars, an Audi RS 6 Avant and a Ferrari F50. The other cars are built the same way and checked file by file, not looked at one by one. The full cabins are new in 0.4.1 and not yet seen in the game.
 
 ![Calculated before and after views](docs/before-after-calculated.png)
 
@@ -23,7 +23,9 @@ The centre mirror keeps the game's own rear camera unless you ask for `-Mirrors 
 
 ### Full cabins
 
-In the driver's view the game leaves out parts nobody could see: seats, rear doors, the wall behind the seats. With a free look mod you see the road through those holes. Each car's part list says in which views a part is drawn, so 0.4.0 switches the driver's view on for the cabin and rear body parts the car already has: about 9,200 parts in 690 cars. Calculated for all cars, 63 parts would block your view or touch your head, and those stay hidden (`keep-hidden.csv`). Use `-NoCabin` to leave this out.
+In the driver's view the game leaves out parts nobody could see: seats, rear doors, the wall behind the seats. With a free look mod you see the road through those holes. Each car's part list says in which views a part is drawn. This switches the driver's view on for the few parts that close a hole: 522 parts in 269 cars, found by simulating the look back in every car (`cabin-parts.csv`). Small gaps remain in some cars. Use `-NoCabin` to leave this out.
+
+Version 0.4.0 switched on every hidden part, and the game got stuck while loading. Don't use it.
 
 ### Why mirrors used to be dark
 
@@ -35,7 +37,7 @@ The game darkens reflections with a baked shadow map, and mirror glass sits deep
 2. Download the zip and unzip it.
 3. Double-click **Install**. Windows may ask whether to run it, because it came from the internet.
 
-It finds the game by itself, or asks you to choose the folder. It takes about a minute and 260 MB, and needs nothing beyond what Windows 10 or 11 includes.
+It finds the game by itself, or asks you to choose the folder. It takes about a minute and 230 MB, and needs nothing beyond what Windows 10 or 11 includes.
 
 To remove it, double-click **Uninstall**. After a game update, double-click **Install** again.
 

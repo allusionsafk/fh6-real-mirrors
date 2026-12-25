@@ -72,7 +72,7 @@ public static class Material {
     }
 }
 public class Result { public string Car, Entry, Mirror, Note; public double Turn, Fov; public byte[] Data; public uint Crc; }
-public class Options { public bool Cabin = true, Glass = true; public HashSet<string> Keep = new HashSet<string>(); public void LoadKeep(string f) { foreach (var l in File.ReadAllLines(f).Skip(1)) if (l.Length > 0) Keep.Add(l.Trim()); }
+public class Options { public bool Cabin = true, Glass = true; public HashSet<string> Parts = new HashSet<string>(); public void LoadParts(string f, string[] cars) { foreach (var l in File.ReadAllLines(f).Skip(1)) if (l.Length > 0 && (cars == null || cars.Length == 0 || cars.Contains(l.Split(',')[0], StringComparer.OrdinalIgnoreCase))) Parts.Add(l.Trim()); }
     public double OuterRadius = 1.4, OuterCarShare = 0.15, OuterPitch = -1.5, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 1f; public string Seat = "auto"; public Dictionary<string, float[]> Light = new Dictionary<string, float[]>();
     public void LoadLight(string file) { foreach (var l in File.ReadLines(file)) { var c = l.Split(','); if (l.StartsWith("#") || c.Length < 3) continue; Light[c[0]] = new[] { float.Parse(c[1], CultureInfo.InvariantCulture), float.Parse(c[2], CultureInfo.InvariantCulture) }; } } }
 public static class Car {
@@ -149,11 +149,11 @@ public static class Car {
 }
 // The game does not draw every part of a car in the driver's view: seats, rear doors or the rear wall can be missing, because nobody could look back.
 // The car's part list (.carbin) holds, per part, the views it is drawn in: 1 outside, 2 driver's view, 0x20 driver's view without a steering wheel.
-// This switches the driver's views on for cabin and rear body parts the car already has. Nothing else in the file changes.
+// This switches the driver's views on for the parts named in cabin-parts.csv: the few per car that close a hole. Version 0.4.0 switched on every hidden
+// part, far more than the game ever draws in this view, and the game got stuck while loading. Nothing else in the file changes.
 public static class Cabin {
-    static readonly Regex Part = new Regex(@"^interior/(?!dash/|interiorlod/|steeringwheel/|interiorcabin/)|^exterior/(platform|doors|roof|trunk|engine|bumperr|sideskirts)/(body(livery)?_|doorsill|doorjamb|door[lr][fr]?_|roof_|trunk(bay|liner)?_|engine(bay)?_|wing(custom)?_|bumperr_|skirt[lr]_)");
-    public static Result Build(string zip, HashSet<string> keep) {
-        string car = Path.GetFileNameWithoutExtension(zip); if (car.IndexOf("_Traffic_", StringComparison.OrdinalIgnoreCase) >= 0) return null;
+    public static Result Build(string zip, HashSet<string> parts) {
+        string car = Path.GetFileNameWithoutExtension(zip); if (parts.All(q => !q.StartsWith(car.ToLowerInvariant() + ",", StringComparison.Ordinal))) return null; if (car.IndexOf("_Traffic_", StringComparison.OrdinalIgnoreCase) >= 0) return null;
         using (var z = ZipFile.OpenRead(zip)) {
             var loc = z.Entries.FirstOrDefault(e => e.FullName.Equals("Locators.xml", StringComparison.OrdinalIgnoreCase)); if (loc == null || Encoding.UTF8.GetString(Car.Get(loc)).IndexOf("carLocator_seatCam", StringComparison.Ordinal) < 0) return null;
             var list = z.Entries.Where(e => e.FullName.IndexOf('/') < 0 && e.FullName.EndsWith(".carbin", StringComparison.OrdinalIgnoreCase)).ToList(); if (list.Count != 1) return null;
@@ -163,7 +163,7 @@ public static class Cabin {
                 int e = end + 9, start = -1; for (int k = 20; k < 260 && e - k >= 4; k++) if (BitConverter.ToInt32(b, e - k - 4) == k) { start = e - k; break; }
                 if (start < 0 || e + 70 > b.Length) continue; int bone = BitConverter.ToInt32(b, e + 66); if (bone < 0 || bone > 64 || e + 74 + bone > b.Length) continue;
                 string path = text.Substring(start, e - start).ToLowerInvariant(); int cut = path.LastIndexOf("\\scene\\", StringComparison.Ordinal); if (cut < 0) continue; path = path.Substring(cut + 7).Replace('\\', '/'); seen++;
-                int at = e + 73 + bone; if ((b[at] & 1) == 0 || (b[at] & 0x22) == 0x22 || !Part.IsMatch(path) || keep.Contains(car.ToLowerInvariant() + "," + path)) continue; b[at] |= 0x22; n++;
+                int at = e + 73 + bone; if ((b[at] & 1) == 0 || (b[at] & 0x22) == 0x22 || !parts.Contains(car.ToLowerInvariant() + "," + path)) continue; b[at] |= 0x22; n++;
             }
             if (seen < 10 || n == 0) return null; return new Result { Car = car, Entry = list[0].FullName, Mirror = "cabin", Data = b, Note = n + " parts" };
         }
@@ -186,7 +186,7 @@ public class Batch {
     }
     void Note(string s) { lock (Notes) Notes.Add(s); }
     void One(string zip, string root, Options opt, string mode, System.Collections.IDictionary want, byte[] label) {
-        var made = opt.Glass ? Car.Build(zip, opt, label) : new List<Result>(); if (opt.Cabin) { var c = Cabin.Build(zip, opt.Keep); if (c != null) made.Add(c); }
+        var made = opt.Glass ? Car.Build(zip, opt, label) : new List<Result>(); if (opt.Cabin) { var c = Cabin.Build(zip, opt.Parts); if (c != null) made.Add(c); }
         foreach (var x in made) {
             if (x.Data == null) { if (want == null) Note(x.Car + ": " + Path.GetFileName(x.Entry) + ": " + x.Note); continue; }
             if (x.Mirror != "cabin" && ((mode == "Side" && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre"))) continue;
