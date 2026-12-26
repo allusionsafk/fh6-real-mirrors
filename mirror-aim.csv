@@ -385,6 +385,8 @@ for_coupe_32/scene/exterior/doors/wingmirrorl_a.modelbin,2.20,-0.05
 for_coupe_32/scene/exterior/doors/wingmirrorl_b.modelbin,5.43,0.02
 for_coupe_32/scene/exterior/doors/wingmirrorr_a.modelbin,2.49,0.06
 for_coupe_32/scene/exterior/doors/wingmirrorr_b.modelbin,5.79,0.11
+for_coupe_32/scene/exterior/sideskirts/skirtcustom_a.modelbin#l,2.97,0.00
+for_coupe_32/scene/exterior/sideskirts/skirtcustom_a.modelbin#r,3.28,0.08
 for_crownvictoria_10/scene/exterior/doors/wingmirrorl_a.modelbin,-2.57,-0.08
 for_crownvictoria_10/scene/exterior/doors/wingmirrorr_a.modelbin,-2.60,-0.10
 for_debertimustang_18/scene/_library/scene/for_mustang_alt_001/scene/exterior/doors/wingmirrorl_a.modelbin,-3.70,-0.32
@@ -587,6 +589,8 @@ jee_4422_trophy_19/scene/exterior/doors/wingmirrorl_a.modelbin,-5.06,0.00
 jee_4422_trophy_19/scene/exterior/doors/wingmirrorr_a.modelbin,-4.66,0.00
 jee_debertiwrangler_13/scene/exterior/doors/wingmirrorl_a.modelbin,-3.34,-0.18
 jee_debertiwrangler_13/scene/exterior/doors/wingmirrorr_a.modelbin,-2.86,-0.06
+jee_gladiator_20/scene/exterior/doors/doorlf_b.modelbin#l,-0.38,-0.14
+jee_gladiator_20/scene/exterior/doors/doorlf_b.modelbin#r,-0.52,-0.05
 jee_gladiator_20/scene/exterior/doors/wingmirrorl_a.modelbin,-1.25,-0.08
 jee_gladiator_20/scene/exterior/doors/wingmirrorr_a.modelbin,-1.45,-0.05
 jee_trackhawk_18/scene/_library/scene/jee_cherokee_alt_001/scene/exterior/doors/wingmirrorl_a.modelbin,-2.64,-0.21
@@ -858,8 +862,10 @@ mit_lancerevoxgsr_08/scene/exterior/doors/wingmirrorl_a.modelbin,-2.97,-0.02
 mit_lancerevoxgsr_08/scene/exterior/doors/wingmirrorr_a.modelbin,-3.26,-0.02
 mit_pajero_95/scene/exterior/doors/wingmirrorl_a.modelbin,-1.87,0.08
 mit_pajero_95/scene/exterior/doors/wingmirrorr_a.modelbin,-2.66,-0.13
+mit_pajero_95/scene/exterior/fenders/fenderscustom_a.modelbin,3.15,0.04
 mit_pajeroevo_97/scene/exterior/doors/wingmirrorl_a.modelbin,-3.17,0.21
 mit_pajeroevo_97/scene/exterior/doors/wingmirrorr_a.modelbin,-2.60,0.13
+mit_pajeroevo_97/scene/exterior/fenders/fenderscustom_a.modelbin,1.62,-0.53
 mit_starion_88/scene/exterior/doors/wingmirrorl_a.modelbin,-2.73,-0.06
 mit_starion_88/scene/exterior/doors/wingmirrorr_a.modelbin,-2.95,-0.10
 nis_00_240rswrc_83/scene/exterior/doors/wingmirrorl_a.modelbin,-2.90,-0.03
@@ -868,6 +874,7 @@ nis_11_skyline_84/scene/exterior/doors/wingmirrorl_a.modelbin,0.81,-0.10
 nis_11_skyline_84/scene/exterior/doors/wingmirrorr_a.modelbin,0.48,-0.11
 nis_12_skylinegtr_90/scene/exterior/doors/wingmirrorl_a.modelbin,-2.05,-0.06
 nis_12_skylinegtr_90/scene/exterior/doors/wingmirrorr_a.modelbin,-1.85,-0.14
+nis_23_skyline_98/scene/exterior/doors/wingmirrorl_a.modelbin,0.94,-0.06
 nis_23_skyline_98/scene/exterior/doors/wingmirrorr_a.modelbin,0.73,-0.16
 nis_240sx_94/scene/exterior/doors/wingmirrorl_a.modelbin,-2.00,-0.06
 nis_240sx_94/scene/exterior/doors/wingmirrorr_a.modelbin,-2.40,-0.08

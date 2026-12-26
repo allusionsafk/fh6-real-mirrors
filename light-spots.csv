@@ -568,6 +568,7 @@ for_coupe_32/scene/exterior/doors/wingmirrorl_a.modelbin,0.668945,0.184570,0.745
 for_coupe_32/scene/exterior/doors/wingmirrorl_b.modelbin,0.749023,0.143555,0.816
 for_coupe_32/scene/exterior/doors/wingmirrorr_a.modelbin,0.668945,0.184570,0.745
 for_coupe_32/scene/exterior/doors/wingmirrorr_b.modelbin,0.749023,0.143555,0.816
+for_coupe_32/scene/exterior/sideskirts/skirtcustom_a.modelbin,0.598633,0.268555,0.776
 for_coupe_32/scene/interior/pillar/rearviewmirror_a.modelbin,0.088867,0.913086,0.812
 for_coupe_32/scene/interior/pillar/rearviewmirror_b.modelbin,0.088867,0.913086,0.812
 for_crownvictoria_10/scene/exterior/doors/wingmirrorl_a.modelbin,0.313965,0.210449,0.8
@@ -865,6 +866,7 @@ jee_4422_trophy_19/scene/exterior/doors/wingmirrorr_a.modelbin,0.279297,0.560547
 jee_debertiwrangler_13/scene/exterior/doors/wingmirrorl_a.modelbin,0.569336,0.622070,0.984
 jee_debertiwrangler_13/scene/exterior/doors/wingmirrorr_a.modelbin,0.569336,0.622070,0.984
 jee_debertiwrangler_13/scene/interior/pillar/pillartrim_a.modelbin,0.959961,0.661133,0.749
+jee_gladiator_20/scene/exterior/doors/doorlf_b.modelbin,0.823242,0.489258,0.976
 jee_gladiator_20/scene/exterior/doors/wingmirrorl_a.modelbin,0.940430,0.104492,0.976
 jee_gladiator_20/scene/exterior/doors/wingmirrorr_a.modelbin,0.940430,0.104492,0.976
 jee_gladiator_20/scene/interior/pillar/overheadconsole_a.modelbin,0.237305,0.342773,0.996
@@ -1253,9 +1255,11 @@ mit_lancerevoxgsr_08/scene/exterior/doors/wingmirrorr_a.modelbin,0.864258,0.4033
 mit_lancerevoxgsr_08/scene/interior/pillar/overheadconsole_a.modelbin,0.387695,0.026367,0.973
 mit_pajero_95/scene/exterior/doors/wingmirrorl_a.modelbin,0.599609,0.076172,1.0
 mit_pajero_95/scene/exterior/doors/wingmirrorr_a.modelbin,0.599609,0.076172,1.0
+mit_pajero_95/scene/exterior/fenders/fenderscustom_a.modelbin,0.599609,0.076172,1.0
 mit_pajero_95/scene/interior/pillar/misc_a.modelbin,0.017578,0.802734,0.89
 mit_pajeroevo_97/scene/exterior/doors/wingmirrorl_a.modelbin,0.245117,0.235352,0.984
 mit_pajeroevo_97/scene/exterior/doors/wingmirrorr_a.modelbin,0.245117,0.235352,0.984
+mit_pajeroevo_97/scene/exterior/fenders/fenderscustom_a.modelbin,0.245117,0.235352,0.984
 mit_starion_88/scene/exterior/doors/wingmirrorl_a.modelbin,0.518555,0.497070,0.957
 mit_starion_88/scene/exterior/doors/wingmirrorr_a.modelbin,0.518555,0.497070,0.957
 mit_starion_88/scene/interior/pillar/overheadconsole_a.modelbin,0.329102,0.522461,0.902

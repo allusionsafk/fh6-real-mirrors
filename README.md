@@ -35,11 +35,11 @@ Trial: `-TrueCentreCar AUD_RS3Sedan_20` gives the named cars a real reflecting c
 
 ### Cars with camera screens
 
-Some cars have cameras instead of mirrors, or no window to look back through. Their screens keep the game's live camera picture: the Valkyrie (all three), Honda e and Lotus Evija side screens, and the screens in cars such as the Speedtail, Ferrari F80 and AMG One. In all, 41 cars keep the live picture alone in the centre mirror: camera screens, cars with an engine cover or cargo in the way, and four open roadsters whose chrome mirror has no part that could carry the dark layer. Real glass goes only where the game models mirror glass on the outside of the car. The likely camera cars were compared with what is published about the real ones; not every car was looked up.
+Some cars have cameras instead of mirrors, or no window to look back through. Their screens keep the game's live camera picture: the Valkyrie (all three), Honda e and Lotus Evija side screens, and the screens in cars such as the Speedtail, Ferrari F80 and AMG One. In all, 42 cars keep the live picture alone in the centre mirror: camera screens, cars with an engine cover or cargo in the way, and four open roadsters whose chrome mirror has no part that could carry the dark layer. Real glass goes only where the game models mirror glass on the outside of the car. The likely camera cars were compared with what is published about the real ones; not every car was looked up.
 
 ### Which cars
 
-[`docs/cars.csv`](docs/cars.csv) lists all 705 car files in the game with what each one gets. 647 get aimed side mirrors, 5 keep camera screens, and 53 have no side mirror glass in the game's files. Among those, 28 have no mirror glass at all, mostly traffic and race cars. Since 0.7.0 this includes eight cars that keep the glass in a door, door handle or bonnet part, such as the Lincoln Continental and the Porsche 959.
+[`docs/cars.csv`](docs/cars.csv) lists all 705 car files in the game with what each one gets. 647 get aimed side mirrors, 5 keep camera screens, and 53 have no side mirror glass in the game's files. Among those, 28 have no mirror glass at all, mostly traffic and race cars. Since 0.7.0 this includes eight cars that keep the glass in a door, door handle or bonnet part, such as the Lincoln Continental and the Porsche 959, and extra mirrors such as the tow mirrors of the Gladiator and the fender mirrors of two Pajeros.
 
 ### Side windows
 
