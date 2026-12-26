@@ -32,7 +32,7 @@ More options for Install:
 param([ValidateSet('Preview', 'Install', 'Check', 'Undo')][string]$Action = 'Preview', [string]$Game, [string[]]$Car, [ValidateSet('All', 'Side', 'Centre')][string]$Mirrors = 'Side',
     [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.12, [double]$SidePitch = 0, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 1, [float]$CentreBrightness = 0.6, [int]$KeepFreeGB = 5, [switch]$NoCabin, [string[]]$CabinCar, [switch]$OnlyCabin, [switch]$NoRearView, [switch]$KeepWindows, [string[]]$TrueCentreCar,
     [switch]$Friendly) # Friendly = started by double-click: short messages, and a folder window if the game is not found
-$ErrorActionPreference = 'Stop'; $version = '0.6.2'; $testedBuild = '6.498.592.0'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
+$ErrorActionPreference = 'Stop'; $version = '0.7.0'; $testedBuild = '6.498.592.0'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
 function Test-Game([string]$p) { $p -and (Test-Path -LiteralPath (Join-Path $p $exe)) -and (Test-Path -LiteralPath (Join-Path $p 'media\Cars')) }
 function Find-Game {
     if (Test-Path -LiteralPath $remember) { $p = (Get-Content -LiteralPath $remember -TotalCount 1 -Encoding UTF8); if (Test-Game $p) { return $p } }

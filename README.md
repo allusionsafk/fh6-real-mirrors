@@ -12,7 +12,7 @@ Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirr
 
 *Audi RS 3 Sedan, 0.5.0 on the left and 0.6.1 on the right. The weather differs, which also changes the brightness. These pictures also use RenoDX, sharper reflection settings and a free look mod, which are not included.*
 
-> **Status:** 0.6.1 was seen working in the game in an Audi RS 3 Sedan and an Aston Martin Valkyrie, and earlier versions in an Audi RS 6 Avant, Audi RS 4 Avant, Ferrari F50 and BAC Mono. 0.6.2 builds exactly the same files and only makes the installer safer. The other cars are built the same way and checked by calculation, not looked at one by one.
+> **Status:** 0.6.1 was seen working in the game in an Audi RS 3 Sedan and an Aston Martin Valkyrie, and earlier versions in an Audi RS 6 Avant, Audi RS 4 Avant, Ferrari F50 and BAC Mono. 0.7.0 covers every car, but its new parts have not been looked at in the game yet. The other cars are built the same way and checked by calculation, not looked at one by one.
 >
 > **Tested on one PC only, with game version 6.498.592.0. Not yet tested on a regular Steam or Microsoft Store install.** If you try it there, please tell me how it goes.
 
@@ -27,7 +27,7 @@ The driver's eye is not where the game marks the seat. In recordings of six cars
 
 ### Centre mirror
 
-The game shows a live rear camera on it, and that camera never sees your own car. The camera stays. A thin dark layer in front of the glass adds what you would see around the rear window: roof edge, pillars, seats, roll bars. The outline is worked out per car by tracing the driver's view through the mirror (`rear-view.bin`), for 521 cars. Since 0.6.0 it is lit like the glass, so headrests and pillars show their shape instead of flat black. It does not shift when you move your head.
+The game shows a live rear camera on it, and that camera never sees your own car. The camera stays. A thin dark layer in front of the glass adds what you would see around the rear window: roof edge, pillars, seats, roll bars. The outline is worked out per car by tracing the driver's view through the mirror (`rear-view.bin`), for 552 cars. Since 0.6.0 it is lit like the glass, so headrests and pillars show their shape instead of flat black. It does not shift when you move your head.
 
 The live picture used to be dark because the game multiplies it by 0.156, one value shared by all 566 cars that have it. In a recording of the Valkyrie the sky in the centre mirror was 3.9 times darker than on the car's own camera screen. Since 0.6.1 the value is 0.60, about what mirror glass behind a rear window lets through. That is an estimate; change it with `-CentreBrightness`, or use 0 to leave it alone.
 
@@ -35,7 +35,11 @@ Trial: `-TrueCentreCar AUD_RS3Sedan_20` gives the named cars a real reflecting c
 
 ### Cars with camera screens
 
-Some cars have cameras instead of mirrors, or no window to look back through. Their screens keep the game's live camera picture: the Valkyrie (all three), Honda e and Lotus Evija side screens, and the screens in cars such as the Speedtail, Ferrari F80 and AMG One. So do 16 more cars where the centre mirror has no clear view straight back. Real glass goes only where the game models mirror glass on the outside of the car. The likely camera cars were compared with what is published about the real ones; not every car was looked up.
+Some cars have cameras instead of mirrors, or no window to look back through. Their screens keep the game's live camera picture: the Valkyrie (all three), Honda e and Lotus Evija side screens, and the screens in cars such as the Speedtail, Ferrari F80 and AMG One. In all, 41 cars keep the live picture alone in the centre mirror: camera screens, cars with an engine cover or cargo in the way, and four open roadsters whose chrome mirror has no part that could carry the dark layer. Real glass goes only where the game models mirror glass on the outside of the car. The likely camera cars were compared with what is published about the real ones; not every car was looked up.
+
+### Which cars
+
+[`docs/cars.csv`](docs/cars.csv) lists all 705 car files in the game with what each one gets. 647 get aimed side mirrors, 5 keep camera screens, and 53 have no side mirror glass in the game's files. Among those, 28 have no mirror glass at all, mostly traffic and race cars. Since 0.7.0 this includes eight cars that keep the glass in a door, door handle or bonnet part, such as the Lincoln Continental and the Porsche 959.
 
 ### Side windows
 

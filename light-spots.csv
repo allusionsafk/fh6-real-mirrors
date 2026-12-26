@@ -69,6 +69,7 @@ ast_vulcan_16/scene/exterior/doors/wingmirrorr_a.modelbin,0.911133,0.680664,0.80
 ast_vulcan_16/scene/interior/interiorlod/interior_a.modelbin,0.606445,0.247070,0.804
 ast_vulcanamrpro_19/scene/exterior/doors/wingmirrorl_a.modelbin,0.911133,0.680664,0.808
 ast_vulcanamrpro_19/scene/exterior/doors/wingmirrorr_a.modelbin,0.911133,0.680664,0.808
+aud_2_sportquattro_86/scene/exterior/doors/doorlf_a.modelbin,0.020508,0.075195,0.992
 aud_etron_18/scene/exterior/doors/wingmirrorl_a.modelbin,0.598633,0.397461,0.996
 aud_etron_18/scene/exterior/doors/wingmirrorr_a.modelbin,0.598633,0.397461,0.996
 aud_etron_18/scene/interior/pillar/overheadconsole_a.modelbin,0.901367,0.225586,0.976
@@ -430,6 +431,7 @@ exo_exocetsportv8_18/scene/_library/scene/exo_exocetsportv8_alt_001/scene/exteri
 exo_exocetsportv8_18/scene/_library/scene/exo_exocetsportv8_alt_001/scene/exterior/doors/wingmirrorr_a.modelbin,0.241211,0.120117,0.894
 fer_117_599fd_18/scene/exterior/doors/wingmirrorl_a.modelbin,0.612305,0.428711,0.906
 fer_117_599fd_18/scene/exterior/doors/wingmirrorr_a.modelbin,0.612305,0.428711,0.906
+fer_24_330p4_67/scene/_library/scene/fer_330p4_alt_001/scene/exterior/hood/hood_a.modelbin,0.594727,0.181641,1.0
 fer_24_330p4_67/scene/_library/scene/fer_330p4_alt_001/scene/interior/pillar/pillartrim_a.modelbin,0.442383,0.122070,0.855
 fer_250gtlusso_63/scene/exterior/doors/wingmirrorl_a.modelbin,0.905273,0.649414,0.973
 fer_250gtlusso_63/scene/interior/pillar/pillartrim_a.modelbin,0.024414,0.374023,0.843
@@ -456,6 +458,7 @@ fer_512s_70/scene/exterior/doors/wingmirrorr_a.modelbin,0.758789,0.743164,0.996
 fer_512tr_91/scene/exterior/doors/wingmirrorl_a.modelbin,0.135742,0.036133,0.992
 fer_512tr_91/scene/exterior/doors/wingmirrorr_a.modelbin,0.135742,0.036133,0.992
 fer_512tr_91/scene/interior/pillar/overheadconsole_a.modelbin,0.620117,0.442383,0.984
+fer_599xx_10/scene/exterior/doors/doorhandlelf_a.modelbin,0.932617,0.415039,0.996
 fer_599xx_10/scene/interior/pillar/pillartrim_a.modelbin,0.719727,0.815430,0.953
 fer_599xxevolution_12/scene/_library/scene/fer_599xx_alt_001/scene/exterior/doors/wingmirrorl_a.modelbin,0.930664,0.442383,0.996
 fer_599xxevolution_12/scene/_library/scene/fer_599xx_alt_001/scene/exterior/doors/wingmirrorr_a.modelbin,0.930664,0.442383,0.996
@@ -895,6 +898,7 @@ koe_one_15/scene/exterior/doors/wingmirrorr_a.modelbin,0.963867,0.877930,0.992
 koe_regera_16/scene/exterior/doors/wingmirrorl_a.modelbin,0.784180,0.278320,0.941
 koe_regera_16/scene/exterior/doors/wingmirrorr_a.modelbin,0.784180,0.278320,0.941
 koe_regera_16/scene/interior/pillar/pillartrim_a.modelbin,0.655273,0.868164,0.894
+ktm_xbowgt4_18/scene/exterior/doors/doorhandlelf_a.modelbin,0.370117,0.686523,0.996
 lam_63_essenza_21/scene/exterior/doors/wingmirrorl_a.modelbin,0.555664,0.760742,0.992
 lam_63_essenza_21/scene/exterior/doors/wingmirrorr_a.modelbin,0.555664,0.760742,0.992
 lam_aventadorsvj_19/scene/_library/scene/lam_lp7504sv_alt_001/scene/exterior/doors/wingmirrorl_a.modelbin,0.135742,0.317383,0.996
@@ -997,6 +1001,7 @@ lex_lfafe_10/scene/interior/pillar/pillartrim_a.modelbin,0.041992,0.411133,0.98
 lex_rcf_15/scene/exterior/doors/wingmirrorl_a.modelbin,0.104492,0.784180,1.0
 lex_rcf_15/scene/exterior/doors/wingmirrorr_a.modelbin,0.104492,0.784180,1.0
 lex_rcf_15/scene/interior/pillar/rearviewmirror_a.modelbin,0.807617,0.922852,0.976
+lin_continental_62/scene/exterior/doors/doorhandlelf_a.modelbin,0.338867,0.627930,0.992
 lin_continental_62/scene/interior/pillar/pillartrim_a.modelbin,0.057617,0.526367,0.776
 lot_00_exigewta_18/scene/exterior/doors/wingmirrorl_a.modelbin,0.526367,0.504883,0.984
 lot_00_exigewta_18/scene/exterior/doors/wingmirrorr_a.modelbin,0.526367,0.504883,0.984
@@ -1049,6 +1054,7 @@ maz_99_rx8fd_19/scene/exterior/doors/wingmirrorr_a.modelbin,0.268555,0.456055,0.
 maz_cosmo_72/scene/exterior/doors/wingmirrorl_a.modelbin,0.069336,0.602539,0.988
 maz_cosmo_72/scene/exterior/doors/wingmirrorr_a.modelbin,0.069336,0.602539,0.988
 maz_cosmo_72/scene/interior/pillar/rearviewmirror_a.modelbin,0.903320,0.397461,0.976
+maz_furai_08/scene/exterior/doors/doorlf_a.modelbin,0.736328,0.396484,1.0
 maz_mazdaspeed3_10/scene/exterior/doors/wingmirrorl_a.modelbin,0.657227,0.018555,0.996
 maz_mazdaspeed3_10/scene/exterior/doors/wingmirrorr_a.modelbin,0.657227,0.018555,0.996
 maz_mazdaspeed3_10/scene/interior/pillar/rearviewmirror_a.modelbin,0.174805,0.272461,0.776
@@ -1205,6 +1211,7 @@ mg_metro6r4_86/scene/interior/interiorlod/interior_a.modelbin,0.002930,0.002930,
 mg_metro6r4_86/scene/interior/pillar/pillartrim_a.modelbin,0.573242,0.278320,0.824
 min_coopers_65/scene/exterior/doors/wingmirrorr_a.modelbin,0.840820,0.899414,0.867
 min_coopers_65/scene/interior/pillar/pillartrim_a.modelbin,0.368164,0.122070,0.894
+min_jcwbuggy_18/scene/exterior/doors/doorlf_a.modelbin,0.172852,0.147461,0.969
 min_jcwgp_13/scene/exterior/doors/wingmirrorl_a.modelbin,0.641602,0.735352,0.984
 min_jcwgp_13/scene/exterior/doors/wingmirrorr_a.modelbin,0.641602,0.735352,0.984
 min_jcwgp_13/scene/interior/pillar/rearviewmirror_a.modelbin,0.502930,0.508789,0.757
@@ -1433,6 +1440,7 @@ pon_transamgta_87/scene/exterior/doors/wingmirrorr_a.modelbin,0.043945,0.284180,
 pon_transamgta_87/scene/interior/pillar/pillartrim_a.modelbin,0.374023,0.049805,0.953
 por_00_macanrr_18/scene/exterior/doors/wingmirrorl_a.modelbin,0.518555,0.073242,0.996
 por_00_macanrr_18/scene/exterior/doors/wingmirrorr_a.modelbin,0.518555,0.073242,0.996
+por_186_959_86/scene/exterior/doors/doorhandlelf_a.modelbin,0.471680,0.051758,0.914
 por_186_959_86/scene/interior/pillar/pillartrim_a.modelbin,0.290039,0.176758,0.725
 por_203_961_87/scene/exterior/doors/wingmirrorl_a.modelbin,0.505859,0.181641,1.0
 por_203_961_87/scene/exterior/doors/wingmirrorr_a.modelbin,0.505859,0.181641,1.0

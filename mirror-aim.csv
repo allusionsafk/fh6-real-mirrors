@@ -48,6 +48,8 @@ ast_vulcan_16/scene/exterior/doors/wingmirrorl_a.modelbin,-5.13,0.13
 ast_vulcan_16/scene/exterior/doors/wingmirrorr_a.modelbin,-4.22,0.16
 ast_vulcanamrpro_19/scene/exterior/doors/wingmirrorl_a.modelbin,-3.81,0.29
 ast_vulcanamrpro_19/scene/exterior/doors/wingmirrorr_a.modelbin,-2.84,0.16
+aud_2_sportquattro_86/scene/exterior/doors/doorlf_a.modelbin#l,-3.04,-0.06
+aud_2_sportquattro_86/scene/exterior/doors/doorlf_a.modelbin#r,-3.56,-0.07
 aud_etron_18/scene/exterior/doors/wingmirrorl_a.modelbin,-4.73,0.16
 aud_etron_18/scene/exterior/doors/wingmirrorr_a.modelbin,-4.07,0.19
 aud_r8_20/scene/exterior/doors/wingmirrorl_a.modelbin,-2.13,-0.19
@@ -288,6 +290,8 @@ exo_exocetsportv8_18/scene/_library/scene/exo_exocetsportv8_alt_001/scene/exteri
 exo_exocetsportv8_18/scene/_library/scene/exo_exocetsportv8_alt_001/scene/exterior/doors/wingmirrorr_a.modelbin,-10.56,-0.26
 fer_117_599fd_18/scene/exterior/doors/wingmirrorl_a.modelbin,-4.69,-0.30
 fer_117_599fd_18/scene/exterior/doors/wingmirrorr_a.modelbin,-4.99,-0.26
+fer_24_330p4_67/scene/_library/scene/fer_330p4_alt_001/scene/exterior/hood/hood_a.modelbin#l,1.44,0.01
+fer_24_330p4_67/scene/_library/scene/fer_330p4_alt_001/scene/exterior/hood/hood_a.modelbin#r,1.82,-0.32
 fer_250gtlusso_63/scene/exterior/doors/wingmirrorl_a.modelbin,-1.98,-0.18
 fer_275gts_67/scene/exterior/doors/wingmirrorl_a.modelbin,-3.28,0.05
 fer_296gtb_22/scene/exterior/doors/wingmirrorl_a.modelbin,-0.51,-0.37
@@ -304,6 +308,8 @@ fer_512s_70/scene/exterior/doors/wingmirrorl_a.modelbin,0.00,0.00
 fer_512s_70/scene/exterior/doors/wingmirrorr_a.modelbin,0.00,0.00
 fer_512tr_91/scene/exterior/doors/wingmirrorl_a.modelbin,-1.43,-0.26
 fer_512tr_91/scene/exterior/doors/wingmirrorr_a.modelbin,-0.86,-0.19
+fer_599xx_10/scene/exterior/doors/doorhandlelf_a.modelbin#l,-4.12,-0.17
+fer_599xx_10/scene/exterior/doors/doorhandlelf_a.modelbin#r,-4.28,-0.18
 fer_599xxevolution_12/scene/_library/scene/fer_599xx_alt_001/scene/exterior/doors/wingmirrorl_a.modelbin,-4.86,-0.18
 fer_599xxevolution_12/scene/_library/scene/fer_599xx_alt_001/scene/exterior/doors/wingmirrorr_a.modelbin,-5.08,-0.21
 fer_812superfast_18/scene/exterior/doors/wingmirrorl_a.modelbin,-1.72,-0.32
@@ -438,8 +444,8 @@ for_mustangrtrspec5_18/scene/_library/scene/for_mustang_alt_001/scene/exterior/d
 for_mustangrtrspec5_18/scene/_library/scene/for_mustang_alt_001/scene/exterior/doors/wingmirrorr_a.modelbin,-4.22,-0.29
 for_mustangsvtcobrar_93/scene/_library/scene/for_mustangsvtcobrar_alt_001/scene/exterior/doors/wingmirrorl_a.modelbin,-2.07,0.05
 for_mustangsvtcobrar_93/scene/_library/scene/for_mustangsvtcobrar_alt_001/scene/exterior/doors/wingmirrorr_a.modelbin,-1.94,0.22
-for_phoenix_16/scene/exterior/doors/wingmirrorl_b.modelbin,-8.93,-0.02
-for_phoenix_16/scene/exterior/doors/wingmirrorr_b.modelbin,-8.56,-0.06
+for_phoenix_16/scene/exterior/doors/wingmirrorl_b.modelbin,-16.98,-0.07
+for_phoenix_16/scene/exterior/doors/wingmirrorr_b.modelbin,-15.29,0.02
 for_pursuitute_15/scene/exterior/doors/wingmirrorl_a.modelbin,-1.63,0.00
 for_pursuitute_15/scene/exterior/doors/wingmirrorr_a.modelbin,-2.27,-0.06
 for_racingpuma_99/scene/exterior/doors/wingmirrorl_a.modelbin,-1.50,0.08
@@ -641,8 +647,8 @@ lam_lp7004_12/scene/exterior/doors/wingmirrorl_a.modelbin,-1.67,0.18
 lam_lp7004_12/scene/exterior/doors/wingmirrorr_a.modelbin,-0.90,0.16
 lam_revuelto_24/scene/exterior/doors/wingmirrorl_a.modelbin,-1.87,-0.03
 lam_revuelto_24/scene/exterior/doors/wingmirrorr_a.modelbin,-0.90,0.08
-lam_sestoelemento_11/scene/exterior/doors/wingmirrorl_a.modelbin,-3.32,-0.26
-lam_sestoelemento_11/scene/exterior/doors/wingmirrorr_a.modelbin,0.00,0.00
+lam_sestoelemento_11/scene/exterior/doors/wingmirrorl_a.modelbin,-3.64,-0.08
+lam_sestoelemento_11/scene/exterior/doors/wingmirrorr_a.modelbin,-2.61,-0.11
 lam_sianroadster_21/scene/exterior/doors/wingmirrorl_a.modelbin,-1.30,0.00
 lam_sianroadster_21/scene/exterior/doors/wingmirrorr_a.modelbin,-0.55,0.10
 lam_temerario_24/scene/exterior/doors/wingmirrorl_a.modelbin,-1.85,0.14
@@ -673,6 +679,8 @@ lex_lfafe_10/scene/exterior/doors/wingmirrorl_a.modelbin,-0.73,-0.05
 lex_lfafe_10/scene/exterior/doors/wingmirrorr_a.modelbin,-0.84,-0.06
 lex_rcf_15/scene/exterior/doors/wingmirrorl_a.modelbin,-4.49,0.02
 lex_rcf_15/scene/exterior/doors/wingmirrorr_a.modelbin,-3.78,0.08
+lin_continental_62/scene/exterior/doors/doorhandlelf_a.modelbin#l,-1.22,-0.18
+lin_continental_62/scene/exterior/doors/doorhandlelf_a.modelbin#r,-2.09,-0.14
 lot_00_exigewta_18/scene/exterior/doors/wingmirrorl_a.modelbin,1.32,-0.02
 lot_00_exigewta_18/scene/exterior/doors/wingmirrorr_a.modelbin,1.21,-0.03
 lot_elise_99/scene/exterior/doors/wingmirrorl_a.modelbin,-1.58,-0.14
@@ -818,6 +826,8 @@ mey_manx_23/scene/exterior/doors/wingmirrorr_a.modelbin,0.00,0.00
 mg_metro6r4_86/scene/exterior/doors/wingmirrorl_a.modelbin,-3.08,-0.26
 mg_metro6r4_86/scene/exterior/doors/wingmirrorr_a.modelbin,-2.05,-0.18
 min_coopers_65/scene/exterior/doors/wingmirrorr_a.modelbin,-4.14,-0.16
+min_jcwbuggy_18/scene/exterior/doors/doorlf_a.modelbin#l,-7.61,0.82
+min_jcwbuggy_18/scene/exterior/doors/doorlf_a.modelbin#r,-7.49,0.50
 min_jcwgp_13/scene/exterior/doors/wingmirrorl_a.modelbin,-3.10,-0.29
 min_jcwgp_13/scene/exterior/doors/wingmirrorr_a.modelbin,-2.31,-0.16
 min_jcwgp_21/scene/exterior/doors/wingmirrorl_a.modelbin,-2.73,-0.08
@@ -979,6 +989,8 @@ pon_transamgta_87/scene/exterior/doors/wingmirrorl_a.modelbin,0.00,0.00
 pon_transamgta_87/scene/exterior/doors/wingmirrorr_a.modelbin,0.00,0.00
 por_00_macanrr_18/scene/exterior/doors/wingmirrorl_a.modelbin,0.00,0.00
 por_00_macanrr_18/scene/exterior/doors/wingmirrorr_a.modelbin,0.00,0.00
+por_186_959_86/scene/exterior/doors/doorhandlelf_a.modelbin#l,-2.68,0.16
+por_186_959_86/scene/exterior/doors/doorhandlelf_a.modelbin#r,-3.53,0.01
 por_203_961_87/scene/exterior/doors/wingmirrorl_a.modelbin,1.43,-0.03
 por_203_961_87/scene/exterior/doors/wingmirrorr_a.modelbin,0.92,0.02
 por_65_911desert_85/scene/exterior/doors/wingmirrorl_a.modelbin,-5.90,-0.26
@@ -1100,6 +1112,8 @@ sub_svx_96/scene/exterior/doors/wingmirrorl_a.modelbin,-1.89,-0.13
 sub_svx_96/scene/exterior/doors/wingmirrorr_a.modelbin,-1.52,-0.05
 sub_viviorxr_94/scene/exterior/doors/wingmirrorl_a.modelbin,-1.30,0.26
 sub_viviorxr_94/scene/exterior/doors/wingmirrorr_a.modelbin,-1.19,0.06
+sub_viviorxrfe_94/scene/exterior/doors/wingmirrorl_a.modelbin,-3.33,-1.85
+sub_viviorxrfe_94/scene/exterior/doors/wingmirrorr_a.modelbin,-2.48,-1.74
 sub_wrx_22/scene/exterior/doors/wingmirrorl_a.modelbin,-1.47,0.26
 sub_wrx_22/scene/exterior/doors/wingmirrorr_a.modelbin,-0.57,0.30
 sub_wrxsti_04/scene/_library/scene/sub_gd/exterior/doors/wingmirrorl_a.modelbin,-1.98,-0.24
