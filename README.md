@@ -12,7 +12,7 @@ Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirr
 
 *Audi RS 3 Sedan, 0.5.0 on the left and 0.6.1 on the right. The weather differs, which also changes the brightness. These pictures also use RenoDX, sharper reflection settings and a free look mod, which are not included.*
 
-> **Status:** 0.6.1 was seen working in the game in an Audi RS 3 Sedan and an Aston Martin Valkyrie, and earlier versions in an Audi RS 6 Avant, Audi RS 4 Avant, Ferrari F50 and BAC Mono. 0.7.0 covers every car, but its new parts have not been looked at in the game yet. The other cars are built the same way and checked by calculation, not looked at one by one.
+> **Status:** 0.6.1 was seen working in the game in an Audi RS 3 Sedan and an Aston Martin Valkyrie, and earlier versions in an Audi RS 6 Avant, Audi RS 4 Avant, Ferrari F50 and BAC Mono. 0.7.0 covers every car; it was seen in a BMW M4 GTS and M4 Coupe (both new to the centre mirror view), a Porsche 959 Prodrive and a Polaris RZR. The other cars are built the same way and checked by calculation, not looked at one by one.
 >
 > **Tested on one PC only, with game version 6.498.592.0. Not yet tested on a regular Steam or Microsoft Store install.** If you try it there, please tell me how it goes.
 
@@ -100,7 +100,7 @@ Nothing original. It builds from **your own** game files and adds new loose file
 - Whether it works on a regular Steam or Microsoft Store install.
 - How sharp the centre mirror can get. The game draws that picture itself, at a low resolution this tool does not change.
 - The eye rule comes from six cars. If another car breaks it, its side mirrors can be a few degrees off.
-- How most cars look. Six were seen, some with earlier versions.
+- How most cars look. Ten were seen, some with earlier versions.
 - The effect on frame rate.
 
 A screenshot and your car's name in an issue would settle these quickly.
