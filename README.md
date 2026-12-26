@@ -2,19 +2,23 @@
 
 Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirrors show your own door and the horizon where they should. The centre mirror shows your rear window, pillars and seats around the live view. Plus a complete cabin behind you when you look back.
 
-![Side mirrors in the game: Audi RS 6 and Ferrari F50](docs/in-game.jpg)
+![The side mirror showing the car's own flank](docs/side-mirror.jpg)
 
-*In the game, on build 6.498.592.0, with ray-traced reflections on. Your own car is in the glass.*
+*In the game with 0.6.1: the side mirror shows your own car.*
 
-> **Status:** 0.5.0 was seen working in the game in an Audi RS 4 Avant, Audi RS 3 Sedan, BAC Mono and Aston Martin Valkyrie. The other cars are built the same way and checked by calculation, not looked at one by one. New since then and **not yet seen in the game**: a much brighter centre mirror, a corrected list of cabin parts, a better driver eye position for every car, visible shapes in the centre mirror, and camera screens left alone in cars like the Valkyrie.
+![Centre mirror before and after](docs/centre-mirror.jpg)
 
-![Calculated before and after views](docs/before-after-calculated.png)
+![Looking back before and after](docs/cabin.jpg)
 
-*Calculated drawings from the game's own car shapes, not screenshots. Left of each pair: what the glass would reflect as the game models it. Right: after this tool aims it. Red is your own car, tan is the cabin.*
+*Audi RS 3 Sedan, 0.5.0 on the left and 0.6.1 on the right. The weather differs, which also changes the brightness. These pictures also use RenoDX, sharper reflection settings and a free look mod, which are not included.*
+
+> **Status:** 0.6.1 was seen working in the game in an Audi RS 3 Sedan and an Aston Martin Valkyrie, and earlier versions in an Audi RS 6 Avant, Audi RS 4 Avant, Ferrari F50 and BAC Mono. 0.6.2 builds exactly the same files and only makes the installer safer. The other cars are built the same way and checked by calculation, not looked at one by one.
+>
+> **Tested on one PC only, with game version 6.498.592.0. Not yet tested on a regular Steam or Microsoft Store install.** If you try it there, please tell me how it goes.
 
 ## How it works
 
-The stock mirrors are screens. One rear camera, which does not include your car, is shown on all of them. This tool changes two things in each car's mirror parts:
+The stock mirrors are screens. One rear camera, which does not include your car, is shown on all of them. This tool changes two things in each car's side mirrors (the centre mirror is described below):
 
 1. **The glass.** It swaps the "show the rear camera" material for one of the game's own solid metal materials, set to zero roughness. That surface shows the game's ray-traced reflections, which include your car.
 2. **The aim.** Real glass must be aimed, and most of the modelled glass is not: many mirrors would show only tarmac, sky or the cabin roof. The tool finds the driver's eye position in each car and aims each mirror by changing the direction its surface faces, not its shape. Side mirrors get a gentle convex curve like real ones. Since 0.5.0 the horizon sits in the middle of the glass and your own car takes about a tenth of it, checked by tracing the view in every car (`mirror-aim.csv`).
@@ -53,17 +57,18 @@ The game darkens reflections with a baked shadow map, and mirror glass sits deep
 2. Download the zip and unzip it.
 3. Double-click **Install**. Windows may ask whether to run it, because it came from the internet.
 
-It finds the game by itself, or asks you to choose the folder. It takes a few minutes and about 7 GB (about 450 MB without the full cabins), and needs nothing beyond what Windows 10 or 11 includes.
+It finds the game by itself, or asks you to choose the folder. It takes a few minutes. It uses about 7 GB and stops if less than 5 GB would stay free, so you need about 12 GB free. Without the full cabins it uses about 0.5 GB. It needs nothing beyond what Windows 10 or 11 includes.
 
-To remove it, double-click **Uninstall**. After a game update, double-click **Install** again.
+To remove it, double-click **Uninstall**. **When the game gets an update, uninstall first and install again afterwards**: the cabins are copies of the old version. If the game ever hangs while loading, uninstall.
 
 ## Settings
 
-For more control, use PowerShell in the unzipped folder:
+For more control, open PowerShell in the unzipped folder. If it says that running scripts is disabled, put `powershell -ExecutionPolicy Bypass -File` in front, like in the first line:
 
 ```powershell
+powershell -ExecutionPolicy Bypass -File .\RealMirrors.ps1 Install -NoCabin
 .\RealMirrors.ps1 Preview     # counts what would be built, writes nothing
-.\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24     # only some cars
+.\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24     # only these cars (removes the mod from all others)
 .\RealMirrors.ps1 Install -NoCabin     # no cabins; -OnlyCabin for cabins only
 .\RealMirrors.ps1 Install -NoRearView -KeepWindows     # leave the centre mirror and side windows as they are
 .\RealMirrors.ps1 Check       # compares installed files with the install record
@@ -75,6 +80,8 @@ For more control, use PowerShell in the unzipped folder:
 | `-OwnCarShare` | 0.12 | how much of the side mirror is meant for your own car |
 | `-SidePitch` | 0 | side mirror tilt in degrees; lower shows more road |
 | `-EyeUp`, `-EyeForward` | 0 | move the assumed eye position, in metres, if you use a camera mod |
+| `-Game` | found by itself | the game's folder, for example `-Game "D:\Games\Forza Horizon 6"` |
+| `-KeepFreeGB` | 5 | stop if less than this would stay free on the drive |
 | `-Brightness` | 1 (the game's maximum) | how bright the side glass is |
 | `-CentreBrightness` | 0.6 (the game uses 0.156) | how bright the centre mirror's live picture is |
 
@@ -82,11 +89,11 @@ The defaults are my choices, not measurements of real cars. Install again with n
 
 ## What it touches
 
-Nothing original. It builds from **your own** game files and adds new loose files under `mediapc\Cars`. It never replaces a file that is already there, skips cars that another mod replaces whole, and records a hash of every file. No game files are included in this repository. It won't run while the game is open.
+Nothing original. It builds from **your own** game files and adds new loose files under `mediapc\Cars`. It never replaces a file that is already there, skips cars that another mod replaces whole, adds no cabin to cars for which another mod has loose files, and records a hash of every file. No game files are included in this repository. It won't run while the game is open.
 
 ## What is not known
 
-- How the 0.6.0 and 0.6.1 changes look in the game.
+- Whether it works on a regular Steam or Microsoft Store install.
 - How sharp the centre mirror can get. The game draws that picture itself, at a low resolution this tool does not change.
 - The eye rule comes from six cars. If another car breaks it, its side mirrors can be a few degrees off.
 - How most cars look. Six were seen, some with earlier versions.
@@ -96,10 +103,12 @@ A screenshot and your car's name in an issue would settle these quickly.
 
 ## Risk
 
-Changing game files is against Forza's Code of Conduct, and accounts have been banned. I can't tell you this is safe online. Use it offline and at your own risk.
+Changing game files is against Forza's Code of Conduct, accounts have been banned, and the game has an [anti-cheat](https://forza.net/news/forza-horizon-6-anti-cheat-update). I can't tell you this is safe online. Use it offline and at your own risk.
 
 ## Credits
 
-Written with AI assistance (Claude). Thanks to the authors of [ForzaTech-extraction-tools](https://github.com/Doliman100/ForzaTech-extraction-tools), [forzatech-formats](https://github.com/Kalmarv/forzatech-formats) and [fh6-model-tools](https://github.com/noidex0/fh6-model-tools), whose public notes helped me check how the files are laid out. None of their code is included. Not affiliated with Microsoft, Xbox, Turn 10 or Playground Games.
+Most of the code and text was written by Claude, an AI, and tested in the game by a person. Thanks to the authors of [ForzaTech-extraction-tools](https://github.com/Doliman100/ForzaTech-extraction-tools), [forzatech-formats](https://github.com/Kalmarv/forzatech-formats) and [fh6-model-tools](https://github.com/noidex0/fh6-model-tools), whose public notes helped me check how the files are laid out. None of their code is included. 
+
+Forza Horizon 6 © Microsoft Corporation. The pictures here were made with it. This is a fan project, not endorsed by or affiliated with Microsoft, Xbox, Turn 10 or Playground Games. See Microsoft's [Game Content Usage Rules](https://www.xbox.com/en-US/developers/rules).
 
 MIT licence.

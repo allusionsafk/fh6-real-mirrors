@@ -278,7 +278,7 @@ public static class Package {
 public class Made { public string Path, Sha256, Mirror; public long Bytes; }
 // Builds many cars in the background so the script can show progress. First run lists; a second run with Want writes exactly that list.
 public class Batch {
-    public int Done, Total; public volatile bool Finished; public List<Made> Files = new List<Made>(); public List<string> Notes = new List<string>();
+    public int Done, Total; public volatile bool Finished; public List<Made> Files = new List<Made>(); public List<string> Notes = new List<string>(), Loose = new List<string>();
     public const string Temp = ".realmirrors-part";
     public static string Sha(byte[] d) { using (var s = SHA256.Create()) return BitConverter.ToString(s.ComputeHash(d)).Replace("-", ""); }
     static byte[] Label(string materials) { using (var z = ZipFile.OpenRead(materials)) using (var s = z.GetEntry("_fmnext/label/label_ch1.materialbin").Open()) { var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); } }
@@ -294,7 +294,9 @@ public class Batch {
     }
     void Note(string s) { lock (Notes) Notes.Add(s); }
     void One(string zip, string root, Options opt, string mode, System.Collections.IDictionary want, byte[] label) {
-        var made = opt.Glass ? Car.Build(zip, opt, label) : new List<Result>(); if (opt.Cabin) { var c = Cabin.Build(zip, opt.Parts); if (c != null) made.Add(c); }
+        var made = opt.Glass ? Car.Build(zip, opt, label) : new List<Result>(); // A whole package would hide files another mod keeps for this car, so such a car gets no cabin. (Our own earlier files are gone by now.)
+        string own = Path.Combine(root, Path.GetFileNameWithoutExtension(zip)); bool loose = opt.Cabin && Directory.Exists(own) && Directory.EnumerateFiles(own, "*", SearchOption.AllDirectories).Any();
+        if (opt.Cabin) { var c = Cabin.Build(zip, opt.Parts); if (c != null) { if (!loose) made.Add(c); else if (want == null) lock (Loose) Loose.Add(c.Car); } }
         Func<Result, bool> skip = x => x.Mirror != "cabin" && x.Mirror != "rear" && ((mode == "Side" && !(x.Mirror == "centre" && opt.TrueCentre.Contains(x.Car)) && (x.Mirror.Contains("centre") || x.Entry.IndexOf("/interior/", StringComparison.OrdinalIgnoreCase) >= 0)) /* some cars show camera mirrors on dashboard screens */ || (mode == "Centre" && x.Mirror != "centre"));
         if (made.Any(x => x.Mirror == "cabin")) { var put = made.Where(x => x.Data != null && !skip(x)).ToList(); made.RemoveAll(x => x.Data != null); made.Add(new Result { Car = made.Count > 0 ? made[0].Car : put[0].Car, Entry = null, Mirror = "cabin", Data = Package.Build(zip, put.ToDictionary(x => x.Entry, x => x.Data)), Note = "" }); }
         foreach (var x in made) {

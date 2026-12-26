@@ -5,20 +5,34 @@ Turns the side mirror glass (and with -Mirrors All the centre mirror) into real,
 your own game files. It also makes the game draw the whole cabin in the driver's view, so looking back shows seats and doors instead of holes (cabin-parts.csv).
 New files go in "mediapc" (loose files for mirrors, a whole package for cars with cabin parts); no original file is changed. Works in the PowerShell that Windows includes.
 
+If Windows says that running scripts is disabled, start it like this: powershell -ExecutionPolicy Bypass -File .\RealMirrors.ps1 Install -NoCabin
+
   .\RealMirrors.ps1 Preview            count what would be built, write nothing
   .\RealMirrors.ps1 Install            build and install for every car (replaces an earlier install of this mod)
-  .\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24
+  .\RealMirrors.ps1 Install -Car FER_F40_87,NIS_GTRNISMO_24   only these cars (removes the mod from all others)
   .\RealMirrors.ps1 Install -NoCabin   mirrors only (-OnlyCabin: cabin only)
   .\RealMirrors.ps1 Install -NoRearView -KeepWindows   leave the centre mirror and the side window glass as they are
   .\RealMirrors.ps1 Install -CabinCar FER_F50_95   full cabin in these cars only
   .\RealMirrors.ps1 Install -TrueCentreCar AUD_RS3Sedan_20   trial: real reflecting glass in the centre mirror of these cars
   .\RealMirrors.ps1 Check              compare every installed file with the record made at install
   .\RealMirrors.ps1 Undo               remove exactly the files this tool installed
+
+More options for Install:
+  -Game "D:\Games\Forza Horizon 6"   the game's folder, if it is not found by itself
+  -CentreBrightness 0.6    how bright the centre mirror's picture is (the game uses 0.156; 0 = leave it alone)
+  -Brightness 1            how bright the side glass is (1 = the most the game allows)
+  -SideRadius 1.4          curve of the side mirrors in metres; smaller shows more, farther away
+  -OwnCarShare 0.12        how much of the side mirror is meant for your own car
+  -SidePitch 0             side mirror tilt in degrees; lower shows more road
+  -EyeUp 0 -EyeForward 0   move the assumed eye position, in metres
+  -Seat auto               which side the driver sits on: auto, LF (left) or RF (right)
+  -Mirrors Side            Side, Centre or All: which mirrors get real glass
+  -KeepFreeGB 5            stop if less than this would stay free on the drive
 #>
 param([ValidateSet('Preview', 'Install', 'Check', 'Undo')][string]$Action = 'Preview', [string]$Game, [string[]]$Car, [ValidateSet('All', 'Side', 'Centre')][string]$Mirrors = 'Side',
     [ValidateSet('auto', 'LF', 'RF')][string]$Seat = 'auto', [double]$SideRadius = 1.4, [double]$OwnCarShare = 0.12, [double]$SidePitch = 0, [double]$EyeUp = 0, [double]$EyeForward = 0, [float]$Brightness = 1, [float]$CentreBrightness = 0.6, [int]$KeepFreeGB = 5, [switch]$NoCabin, [string[]]$CabinCar, [switch]$OnlyCabin, [switch]$NoRearView, [switch]$KeepWindows, [string[]]$TrueCentreCar,
     [switch]$Friendly) # Friendly = started by double-click: short messages, and a folder window if the game is not found
-$ErrorActionPreference = 'Stop'; $version = '0.6.1'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
+$ErrorActionPreference = 'Stop'; $version = '0.6.2'; $testedBuild = '6.498.592.0'; $exe = 'forzahorizon6.exe'; $remember = Join-Path $PSScriptRoot 'game-folder.txt'
 function Test-Game([string]$p) { $p -and (Test-Path -LiteralPath (Join-Path $p $exe)) -and (Test-Path -LiteralPath (Join-Path $p 'media\Cars')) }
 function Find-Game {
     if (Test-Path -LiteralPath $remember) { $p = (Get-Content -LiteralPath $remember -TotalCount 1 -Encoding UTF8); if (Test-Game $p) { return $p } }
@@ -42,15 +56,23 @@ if (-not (Test-Game $Game) -and $Friendly) {
     Add-Type -AssemblyName System.Windows.Forms; $w = New-Object Windows.Forms.FolderBrowserDialog; $w.Description = 'Choose the Forza Horizon 6 folder (the one with forzahorizon6.exe in it)'; $w.ShowNewFolderButton = $false
     $top = New-Object Windows.Forms.Form; $top.TopMost = $true; if ($w.ShowDialog($top) -eq 'OK') { $Game = $w.SelectedPath; if (-not (Test-Game $Game) -and (Test-Game "$Game\Content")) { $Game = "$Game\Content" } }; $top.Dispose()
 }
-if (-not (Test-Game $Game)) { throw 'Forza Horizon 6 was not found there. Nothing was changed.' }
+if (-not (Test-Game $Game)) { throw 'Forza Horizon 6 was not found. Add its folder, for example: -Game "D:\Games\Forza Horizon 6". Nothing was changed.' }
 $Game = (Resolve-Path -LiteralPath $Game).ProviderPath.TrimEnd('\'); if ($Friendly) { try { [IO.File]::WriteAllText($remember, $Game) } catch { } }
 $root = Join-Path $Game 'mediapc\Cars'; $manifest = Join-Path $Game 'mediapc\RealMirrors.manifest.json'
 "Game: $Game"
 function Assert-Closed { foreach ($p in Get-Process forzahorizon6 -ErrorAction SilentlyContinue) { $at = try { $p.Path } catch { $null }; if (-not $at -or (Split-Path $at) -eq $Game) { throw 'Forza Horizon 6 is running. Close it, then try again. Nothing was changed.' } } }
 function Get-Sha([string]$p) { $s = [Security.Cryptography.SHA256]::Create(); $f = [IO.File]::OpenRead($p); try { [BitConverter]::ToString($s.ComputeHash($f)).Replace('-', '') } finally { $f.Dispose(); $s.Dispose() } }
 function Get-Build { (Get-Item -LiteralPath (Join-Path $Game $exe)).VersionInfo.FileVersion }
-function Get-Record { if (Test-Path -LiteralPath $manifest) { [IO.File]::ReadAllText($manifest) | ConvertFrom-Json } }
-function Save-Record($m) { [IO.File]::WriteAllText($manifest, ($m | ConvertTo-Json -Depth 5)) }
+function Get-Record {
+    if (-not (Test-Path -LiteralPath $manifest)) { return }
+    $m = try { [IO.File]::ReadAllText($manifest) | ConvertFrom-Json } catch { $null }
+    if (-not $m.files) { throw "The install record is damaged: $manifest. Without it I cannot tell which files are mine, so nothing was changed." }; $m
+}
+function Save-Record($m) { # written under another name first, so a crash never leaves half a record
+    $t = "$manifest.new"
+    try { [IO.File]::WriteAllText($t, ($m | ConvertTo-Json -Depth 5)); if ([IO.File]::Exists($manifest)) { [IO.File]::Replace($t, $manifest, [NullString]::Value) } else { [IO.File]::Move($t, $manifest) } }
+    catch [UnauthorizedAccessException] { throw "Windows does not let me write in $(Split-Path $manifest). Check that your account may change files there, then try again." }
+}
 function Get-Inside([string]$rel) { $p = [IO.Path]::GetFullPath((Join-Path $root $rel)); if (-not $p.StartsWith($root + '\', 'OrdinalIgnoreCase')) { throw "Unsafe path in the record: $rel" }; $p }
 function Get-Wrong($files) { foreach ($f in $files) { $p = Get-Inside $f.path; if (-not [IO.File]::Exists($p)) { "missing: $($f.path)" } elseif ((Get-Sha $p) -ne $f.sha256) { "changed: $($f.path)" } } }
 function Remove-Install($m) {
@@ -84,8 +106,12 @@ $Car = @($Car | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); $zips =
 if (-not $zips.Count) { throw 'No matching cars. Nothing was changed.' }
 if ($write) {
     Assert-Closed
-    $free = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Game))).AvailableFreeSpace; if ($free -lt ($KeepFreeGB * 1GB + 500MB)) { throw "Not enough free space: this needs about 400 MB and leaves at least $KeepFreeGB GB free. Nothing was changed." }
-    $m = Get-Record; if ($m) { 'Removing the earlier install first...'; $kept = Remove-Install $m; if ($kept.Count) { throw "$($kept.Count) earlier mirror files were changed by something else, for example $($kept[0].path). Delete or move them, then try again." } }
+    $b = Get-Build; if ($b -ne $testedBuild) { Write-Warning "This was made for game version $testedBuild and yours is $b. It may not fit. If the game does not load, run Uninstall." }
+    # Checked before the earlier install is removed, counting the space that will free.
+    $m = Get-Record; $mine = ($m.files | Measure-Object bytes -Sum).Sum; $free = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Game))).AvailableFreeSpace + $mine
+    $about = if ($NoCabin) { 0.5GB } elseif ($Car.Count) { 50MB * $zips.Count } else { 7GB }
+    if ($free -lt $about + $KeepFreeGB * 1GB) { throw "Not enough free space: this needs about $([math]::Round($about / 1GB, 1)) GB and leaves at least $KeepFreeGB GB free. Without the full cabins (-NoCabin) it needs about 0.5 GB. Nothing was changed." }
+    if ($m) { 'Removing the earlier install first...'; $kept = Remove-Install $m; if ($kept.Count) { throw "$($kept.Count) earlier mirror files were changed by something else, for example $($kept[0].path). Delete or move them, then try again." } }
 }
 # A whole-car package in mediapc would hide or fight with loose files, so those cars are left alone.
 $taken = @(Get-ChildItem -LiteralPath $root -Filter *.zip -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName }); $paths = [string[]]@($zips | Where-Object { $_.BaseName -notin $taken } | ForEach-Object { $_.FullName })
@@ -95,7 +121,7 @@ function Invoke-Batch($want, $text) {
     Write-Progress -Activity 'Real Mirrors' -Completed; $r
 }
 if ($write) { 'Building mirrors and cabins from your own game files. This takes one to two minutes...' }
-$plan = Invoke-Batch $null 'Measuring mirrors'; $files = @($plan.Files); $notes = @($plan.Notes)
+$plan = Invoke-Batch $null 'Measuring mirrors'; $loose = @($plan.Loose | Sort-Object); $files = @($plan.Files); $notes = @($plan.Notes)
 if ($write -and $files.Count) {
     $need = ($files | Measure-Object Bytes -Sum).Sum; if ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Game))).AvailableFreeSpace -lt $need + $KeepFreeGB * 1GB) { throw "Not enough free space: this needs $([math]::Round($need / 1GB, 1)) GB and leaves at least $KeepFreeGB GB free. Nothing was installed." }
     # The record is saved before the first file, so Undo works even if this is interrupted.
@@ -107,5 +133,6 @@ if ($write -and $files.Count) {
 $cars = @($files | Where-Object Mirror -ne 'window' | ForEach-Object { $_.Path.Split('\')[0] -replace '\.zip$' } | Select-Object -Unique).Count; $kinds = @{}; $files | Group-Object Mirror | ForEach-Object { $kinds[$_.Name] = $_.Count }; $sides = @($files | Where-Object Mirror -notin 'cabin', 'rear', 'window').Count; $mb = [math]::Round(($files | Measure-Object Bytes -Sum).Sum / 1MB)
 "$(if ($write) { 'Done. Installed' } else { 'Would install' }) $sides side mirrors, $([int]$kinds['rear']) rear mirrors, $([int]$kinds['cabin']) full cabins (with their own mirrors)$(if ($kinds['window']) { ' and brighter shared glass' }) for $cars of $($zips.Count) cars ($mb MB)."
 $skipped = @($zips | Where-Object { $_.BaseName -in $taken } | ForEach-Object { $_.BaseName }); if ($skipped.Count) { "Left alone because another mod replaces the whole car: $($skipped -join ', ')" }
+if ($loose.Count) { "No full cabin because another mod already has files for the car: $($loose -join ', ')" }
 if ($notes.Count) { if ($Friendly) { "$($notes.Count) parts keep the game's own mirror." } else { "$($notes.Count) parts keep the game's own mirror. First few:"; $notes | Select-Object -First 8 } }
 if ($write) { 'In the game, turn Ray Traced Reflections on (High or better).' }
