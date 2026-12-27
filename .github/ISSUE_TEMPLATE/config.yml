@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem in private
+    url: https://github.com/allusionsafk/fh6-real-mirrors/security/advisories/new
+    about: For anything that could harm someone's PC or files. Please do not open a public issue for it.

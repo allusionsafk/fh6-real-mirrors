@@ -1,0 +1,38 @@
+# Packs the download from the tagged source, so the zip and the tag always hold the same files, and leaves it as a draft to try in the game first.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  pack:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File test\Check.ps1
+        shell: cmd
+      - name: Pack it
+        shell: bash
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          number=${version%%-*}
+          grep -q "version = '$number'" RealMirrors.ps1 || { echo "RealMirrors.ps1 does not say $number"; exit 1; }
+          git archive --format=zip --prefix=fh6-real-mirrors/ -o "fh6-real-mirrors-$version.zip" "$GITHUB_REF_NAME"
+          sha256sum "fh6-real-mirrors-$version.zip" | tee SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: fh6-real-mirrors-*.zip
+      - name: Leave a draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" fh6-real-mirrors-*.zip SHA256SUMS.txt --draft --verify-tag --title "Real Mirrors ${GITHUB_REF_NAME#v}" --notes "Draft"
