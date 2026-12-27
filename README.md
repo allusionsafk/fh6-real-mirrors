@@ -14,7 +14,7 @@ Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirr
 
 > **Status:** seen in the game in 14 cars, 10 of them only with earlier versions. 0.9.0 itself was seen in an Aston Martin Vulcan, Valkyrie and DB7 GT and an Audi R8 V10 GT. The other cars are built the same way and checked by calculation, not looked at one by one. The warning text on the passenger mirror (0.9.0) has not been seen in the game yet.
 >
-> **Tested on one PC only, with game version 6.498.592.0. Not yet tested on a regular Steam or Microsoft Store install.** If you try it there, please tell me how it goes.
+> **Tested on one PC only, with game version 6.498.592.0.** If you try it, please tell me how it goes on yours.
 
 ## How it works
 
@@ -112,7 +112,7 @@ Nothing original. It builds from **your own** game files and adds new loose file
 
 ## What is not known
 
-- Whether it works on a regular Steam or Microsoft Store install.
+- How it runs on other PCs.
 - How sharp the centre mirror can get. The game draws that picture itself, at a low resolution this tool does not change.
 - The eye rule comes from six cars. If another car breaks it, its side mirrors can be a few degrees off.
 - How most cars look. 14 were seen, most with earlier versions.
