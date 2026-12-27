@@ -127,9 +127,10 @@ function Invoke-Batch($want, $text) {
 if ($write) { 'Building mirrors and cabins from your own game files. This takes one to two minutes...' }
 $plan = Invoke-Batch $null 'Measuring mirrors'; $loose = @($plan.Loose | Sort-Object); $files = @($plan.Files); $notes = @($plan.Notes)
 if ($write -and $files.Count) {
-    $need = ($files | Measure-Object Bytes -Sum).Sum; if ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Game))).AvailableFreeSpace -lt $need + $KeepFreeGB * 1GB) { throw "Not enough free space: this needs $([math]::Round($need / 1GB, 1)) GB and leaves at least $KeepFreeGB GB free. Nothing was installed." }
+    $need = ($files | Measure-Object Bytes -Sum).Sum; if ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Game))).AvailableFreeSpace -lt $need + $KeepFreeGB * 1GB) { throw "Not enough free space: this needs $([math]::Round($need / 1GB, 1)) GB and leaves at least $KeepFreeGB GB free. Nothing was installed$(if ($m) { ', and the earlier version is already removed' })." }
     # The record is saved before the first file, so Undo works even if this is interrupted.
     try { $null = [IO.Directory]::CreateDirectory($root) } catch [UnauthorizedAccessException] { throw "Windows does not let me write in $(Split-Path $root). Check that your account may change files there, then try again. Nothing was installed." }; $list = @($files | ForEach-Object { [pscustomobject]@{ path = $_.Path; sha256 = $_.Sha256; bytes = $_.Bytes; mirror = $_.Mirror } })
+    foreach ($f in $list) { $null = Get-Inside $f.path } # a car package with odd names must not lead outside mediapc\Cars
     Save-Record ([ordered]@{ tool = 'Real Mirrors'; version = $version; installed = (Get-Date -Format o); gameBuild = Get-Build; files = $list })
     $want = @{}; foreach ($f in $files) { $want[$f.Path] = $f.Sha256 }; $made = Invoke-Batch $want 'Installing'; $bad = @(Get-Wrong $list)
     if ($bad.Count) { throw "$($bad.Count) files did not install correctly ($($bad[0])). $(@($made.Notes)[0]) Run Uninstall, then try again." }
