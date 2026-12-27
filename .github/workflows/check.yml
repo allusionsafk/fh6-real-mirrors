@@ -1,0 +1,21 @@
+# Loads the script and the builder in the PowerShell that Windows includes, and checks the data files. No game files are needed or used.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File test\Check.ps1
+        shell: cmd

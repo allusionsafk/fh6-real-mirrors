@@ -1,0 +1,29 @@
+name: A car looks wrong, or looks right
+description: Tell me how a car looks. Most cars were only checked by calculation.
+labels: ["car report"]
+body:
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      placeholder: Audi RS 3 Sedan 2020
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Real Mirrors version and game version
+      placeholder: 0.9.0, game 6.498.592.0
+    validations:
+      required: true
+  - type: textarea
+    id: seen
+    attributes:
+      label: What do you see?
+      description: Which mirror, what is wrong or right, and the car's paint colour. A screenshot helps most.
+    validations:
+      required: true
+  - type: input
+    id: mods
+    attributes:
+      label: Other mods, and frame generation on or off
