@@ -2,9 +2,9 @@
 
 Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirrors show your own door and the horizon where they should. The centre mirror shows your rear window, pillars and seats around the live view. Plus a complete cabin behind you when you look back.
 
-![The side mirror showing the car's own flank](docs/side-mirror.jpg)
+![Left and right side mirror of a BAC Mono](docs/side-mirror.jpg)
 
-*In the game with 0.6.1: the side mirror shows your own car.*
+*In the game with 0.8.0, BAC Mono, enlarged: the live rear picture, and your own car at the edge of the right mirror. The coarse trees are a real limit, see below.*
 
 ![Centre mirror before and after](docs/centre-mirror.jpg)
 
@@ -12,7 +12,7 @@ Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirr
 
 *Audi RS 3 Sedan, 0.5.0 on the left and 0.6.1 on the right. The weather differs, which also changes the brightness. These pictures also use RenoDX, sharper reflection settings and a free look mod, which are not included.*
 
-> **Status:** 0.6.1 was seen working in the game in an Audi RS 3 Sedan and an Aston Martin Valkyrie, and earlier versions in an Audi RS 6 Avant, Audi RS 4 Avant, Ferrari F50 and BAC Mono. 0.7.0 covers every car; it was seen in a BMW M4 GTS and M4 Coupe (both new to the centre mirror view), a Porsche 959 Prodrive and a Polaris RZR. The other cars are built the same way and checked by calculation, not looked at one by one.
+> **Status:** seen in the game in 14 cars, 10 of them only with earlier versions. 0.9.0 itself was seen in an Aston Martin Vulcan, Valkyrie and DB7 GT and an Audi R8 V10 GT. The other cars are built the same way and checked by calculation, not looked at one by one. The warning text on the passenger mirror (0.9.0) has not been seen in the game yet.
 >
 > **Tested on one PC only, with game version 6.498.592.0. Not yet tested on a regular Steam or Microsoft Store install.** If you try it there, please tell me how it goes.
 
@@ -25,9 +25,15 @@ The stock mirrors are screens. One rear camera, which does not include your car,
 
 The driver's eye is not where the game marks the seat. In recordings of six cars it sat straight behind the hub of the steering wheel, about 26 cm above and 56 cm behind it, give or take about 6 cm. Since 0.6.0 every car uses its own steering wheel for this instead of an average.
 
+### Side mirrors: live picture plus reflection (0.8.0)
+
+Up to 0.7.1 the side mirrors showed ray-traced reflections only. In a recording, the same scene was sharp in the centre mirror and blurry in the side mirrors, without the trees and the fence. The game's own settings say why: rays from mirrors stop after 100 m (`MirrorMaxTrackRayDistance`), and a rough sky picture fills the rest.
+
+So since 0.8.0 a thin layer, half a millimetre in front of the glass, shows the part of the game's live rear picture that this mirror would see. The strip where your own door shows is left out, and there the glass still reflects. `side-view.bin` holds the shape and the viewing direction for 1,277 mirrors in 645 cars, worked out by tracing. The live camera sits at the back of the car, so near things are not exactly where a real mirror would show them, and there is a visible line between the two pictures. Tall truck mirrors show a wider view, because the camera picture is not tall enough. The two Subaru Vivios keep the reflection only. `-NoLiveSide` goes back to reflections only.
+
 ### Centre mirror
 
-The game shows a live rear camera on it, and that camera never sees your own car. The camera stays. A thin dark layer in front of the glass adds what you would see around the rear window: roof edge, pillars, seats, roll bars. The outline is worked out per car by tracing the driver's view through the mirror (`rear-view.bin`), for 552 cars. Since 0.6.0 it is lit like the glass, so headrests and pillars show their shape instead of flat black. It does not shift when you move your head.
+The game shows a live rear camera on it, and that camera never sees your own car. The camera stays. A thin dark layer in front of the glass adds what you would see around the rear window: roof edge, pillars, seats, roll bars. The outline is worked out per car by tracing the driver's view through the mirror (`rear-view.bin`), for 547 cars. Since 0.6.0 it is lit like the glass, so headrests and pillars show their shape instead of flat black. It does not shift when you move your head. Since 0.8.0 thin shapes inside the window, such as wavy bars and louvre lines, are left out.
 
 The live picture used to be dark because the game multiplies it by 0.156, one value shared by all 566 cars that have it. In a recording of the Valkyrie the sky in the centre mirror was 3.9 times darker than on the car's own camera screen. Since 0.6.1 the value is 0.60, about what mirror glass behind a rear window lets through. That is an estimate; change it with `-CentreBrightness`, or use 0 to leave it alone.
 
@@ -35,7 +41,11 @@ Trial: `-TrueCentreCar AUD_RS3Sedan_20` gives the named cars a real reflecting c
 
 ### Cars with camera screens
 
-Some cars have cameras instead of mirrors, or no window to look back through. Their screens keep the game's live camera picture: the Valkyrie (all three), Honda e and Lotus Evija side screens, and the screens in cars such as the Speedtail, Ferrari F80 and AMG One. In all, 42 cars keep the live picture alone in the centre mirror: camera screens, cars with an engine cover or cargo in the way, and four open roadsters whose chrome mirror has no part that could carry the dark layer. Real glass goes only where the game models mirror glass on the outside of the car. The likely camera cars were compared with what is published about the real ones; not every car was looked up.
+Some cars have cameras instead of mirrors. Since 0.9.0 the screens in 11 car files look like screens: Corvette C8, E-Ray and Z06 (2LT and 3LT trims have it as standard), Hummer EV, Aston Martin Valhalla and Valkyrie, McLaren W1 and Speedtail, both Lotus Evijas, and Honda e. They show the camera picture brighter and slightly cooler than glass, without pillars or seats, and the wide centre displays have a black rim. The exact brightness, tint and rim width (5 mm) are my choice, not measurements. The Ferrari F80 and AMG One have a camera mirror in reality, but the game has no centre screen in those cars. Other cars whose centre mirror has no usable view keep the plain live picture.
+
+### Warning text on the passenger mirror (0.9.0)
+
+US law asks for "Objects in Mirror Are Closer Than They Appear" at the lower edge of a curved passenger mirror, in letters 4.8 to 6.4 mm high ([49 CFR 571.111, S5.4.2](https://www.law.cornell.edu/cfr/text/49/571.111)). 74 cars get it, in 5 mm letters, etched: it is a lighter version of the picture, not a lamp. `mirror-marks.csv` lists the cars and the source for each: 29 rest on the maker's manual plus the law, the rest on the law alone, assuming the game car is the US version. It is left out when the game car has its wheel on the right. The letter shapes and the split into two lines are mine; real cars differ. European and Japanese versions do not carry it, so cars of unknown market get nothing. Blind-spot lights are not included: for most cars I found no source for the symbol, and a file cannot make one light up when a car is there. `-NoWarningText` leaves the text out.
 
 ### Which cars
 
@@ -61,7 +71,7 @@ The game darkens reflections with a baked shadow map, and mirror glass sits deep
 2. Download the zip and unzip it.
 3. Double-click **Install**. Windows may ask whether to run it, because it came from the internet.
 
-It finds the game by itself, or asks you to choose the folder. It takes a few minutes. It uses about 7 GB and stops if less than 5 GB would stay free, so you need about 12 GB free. Without the full cabins it uses about 0.5 GB. It needs nothing beyond what Windows 10 or 11 includes.
+It finds the game by itself, or asks you to choose the folder. It takes a few minutes. It uses about 7 GB and stops if less than 5 GB would stay free, so you need about 12 GB free. Without the full cabins it uses about 0.5 GB. It needs nothing beyond what Windows 10 or 11 includes. If Windows restricts scripts on your PC (Smart App Control, or a work or school policy), it stops with a message and changes nothing.
 
 To remove it, double-click **Uninstall**. **When the game gets an update, uninstall first and install again afterwards**: the cabins are copies of the old version. If the game ever hangs while loading, uninstall.
 
@@ -95,13 +105,20 @@ The defaults are my choices, not measurements of real cars. Install again with n
 
 Nothing original. It builds from **your own** game files and adds new loose files under `mediapc\Cars`. It never replaces a file that is already there, skips cars that another mod replaces whole, adds no cabin to cars for which another mod has loose files, and records a hash of every file. No game files are included in this repository. It won't run while the game is open.
 
+## Known faults
+
+- **Things can be missing in the mirrors.** The live picture comes from the game's own rear camera, and that camera leaves scenery out. In a tunnel the walls were missing and the mirrors stayed dark. Power poles, a hill and a car were also seen missing. It happens with the game's own mirror detail values too. There is no fix yet.
+- The live picture has a low, fixed resolution, so trees and thin lines look coarse.
+
 ## What is not known
 
 - Whether it works on a regular Steam or Microsoft Store install.
 - How sharp the centre mirror can get. The game draws that picture itself, at a low resolution this tool does not change.
 - The eye rule comes from six cars. If another car breaks it, its side mirrors can be a few degrees off.
-- How most cars look. Ten were seen, some with earlier versions.
+- How most cars look. 14 were seen, most with earlier versions.
 - The effect on frame rate.
+- Why the mirrors look softer or smeared in some frames. It shows in recordings made with frame generation on, which is a likely cause but not proven. There is no fix yet.
+- Whether Smart App Control lets the installer start. That was only tried with the restriction switched on by hand.
 
 A screenshot and your car's name in an issue would settle these quickly.
 

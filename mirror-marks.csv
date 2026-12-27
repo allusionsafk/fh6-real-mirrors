@@ -1,0 +1,78 @@
+# Cars whose passenger mirror carries the US warning. Only used when the game car has its wheel on the left. Rule: 49 CFR 571.111 S5.4.2 (US road cars with a curved passenger mirror).
+car,why,source
+ACU_Integra_23,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+ACU_IntegraR_01,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+ACU_NSXTypeS_22,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+ACU_RSXTypeS_02,maker manual + US rule,https://www.carmirrorbazar.com/products/mirror-glass-for-acura-rsx-2002-2006
+BUI_RegalGNX_87,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CAD_ATSV_16,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CAD_CT4VBlackwing_22,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CAD_CT5VBlackwing_22,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CAD_CTSVSedan_16,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CAD_XTSLimo_13,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_Camaro1LE_18,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_CamaroZ28_15,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+che_camarozl1_17,maker manual + US rule,https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2017/Chevrolet/Camaro/2k17camaro1stPrint.pdf#page=46
+CHE_CamaroZL1_24,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_Corvette_20,maker manual + US rule,https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2020/chevrolet/corvette/2020-chevrolet-corvette-owners-manual.pdf#page=30
+CHE_CorvetteERay_23,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_CorvetteZ06_02,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_CorvetteZ06_15,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_CorvetteZ06_23,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_CorvetteZR1_09,maker manual + US rule,https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2009/chevrolet/corvette/2009_chevrolet_corvette_owners.pdf#page=104
+CHE_CorvetteZR1_19,maker manual + US rule,https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2019/Chevrolet/Corvette/2019-chevrolet-corvette-owners-manual.pdf#page=45
+CHE_CorvetteZR1_95,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_ImpalaSS_96,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_MonteCarlo_88,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+CHE_SilveradoLTZ71_20,maker manual + US rule,https://www.chevrolet.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2020/chevrolet/silverado-1500/2020-chevrolet-silverado-owners-manual.pdf#page=38
+DOD_ChallengerHellcat_15,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2015/Challenger/1037.pdf#page=109
+DOD_ChallengerSRT_22,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2022/Challenger/P138917_22_LA_OM_EN_USC_DIGITAL.pdf#page=36
+dod_chargersrthellcat_15,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2015/Charger/229.pdf#page=117
+DOD_Demon170_23,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2023/Challenger/5548538_23_LA_OM_EN_USC_DIGITAL_E2.pdf#page=34
+DOD_Demon_18,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2018/Challenger/8644.pdf#page=53
+DOD_DurangoHellcat_21,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+DOD_RamSRT10_06,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Ram/2006/1500/866.pdf#page=118
+DOD_ViperACR_16,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2016/Viper/72.pdf#page=100
+DOD_ViperGTSACR_99,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+DOD_ViperSRT10ACR_08,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FIA_124Spider_17,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Fiat/2017/124_Spider/2134.pdf#page=24
+FOR_BroncoRaptor_22,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+for_crownvictoria_10,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_F150Lightning_22,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_F150RaptorR_23,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+for_gt_05,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_MustangCobraR_00,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_MustangDarkHorse_24,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_MustangGT500_13,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_MustangGT500_20,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_MustangGT_24,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_MustangGTD_25,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_MustangSVTCobraR_93,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+for_pursuitute_15,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_ShelbyGT350R_16,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_SVTLightning_03,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+FOR_SVTRaptor_12,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+GMC_HummerEV_22,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+GMC_Syclone_92,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+GMC_Typhoon_93,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+JEE_Gladiator_20,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Jeep/2020/Gladiator/P138339_20_JT_OM_EN_USC_DIGITAL.pdf#page=37
+JEE_Trackhawk_18,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+JEE_Wrangler_12,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Jeep/2012/Wrangler/339.pdf#page=99
+LUC_Air_23,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+MAZ_Mazdaspeed3_10,maker manual + US rule,https://www.mazdausa.com/siteassets/pdf/owners-optimized/2010/mazdaspeed3/2010-mazda3-owners-manual.pdf#page=141
+MAZ_MX5_05,maker manual + US rule,https://www.mazdausa.com/siteassets/pdf/owners-optimized/2005/mx5-miata/2005-mx-5-miata-owners-manual.pdf#page=76
+MAZ_MX5_13,maker manual + US rule,https://www.mazdausa.com/siteassets/global-resources/vehicle-resources/owner-manuals/2013/mx-5/2013-mx-5-owners-manual.pdf#page=128
+MAZ_MX5_16,maker manual + US rule,https://www.mazdausa.com/siteassets/pdf/brochures/2016/2016-mazda-mx-5/2016_mx-5_smart_start_guide.pdf#page=22
+MAZ_MX5RF_22,maker manual + US rule,https://www.mazdausa.com/siteassets/pdf/owners-optimized/2022/mx-5-miata/2022-mx-5-owners-manual.pdf#page=98
+MAZ_RX8R3_11,maker manual + US rule,https://www.mazdausa.com/siteassets/global-resources/vehicle-resources/owner-manuals/2011/rx-8/2011-rx-8-owners-manual.pdf#page=125
+NIS_370Z_10,maker manual + US rule,https://owners.nissanusa.com/content/techpub/ManualsAndGuides/ZCoupe/2010/2010-ZCoupe-owner-manual.pdf#page=150
+NIS_370ZNismo_19,maker manual + US rule,https://owners.nissanusa.com/content/techpub/ManualsAndGuides/ZCoupe/2019/2019-ZCoupe-owner-manual.pdf#page=164
+NIS_GTR_12,maker manual + US rule,https://owners.nissanusa.com/content/techpub/ManualsAndGuides/GTR/2012/2012-GTR-owner-manual.pdf#page=189
+NIS_GTR_17,maker manual + US rule,https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/gtr/2017/2017-Nissan-GTR-owner-manual.pdf#page=201
+NIS_GTRNISMO_24,maker manual + US rule,https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/gtr/2024/2024-nissan-gtr-owner-manual.pdf#page=210
+NIS_ZNismo_24,maker manual + US rule,https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/nissan-z/2024/2024-nissan-z-owner-manual.pdf#page=165
+PON_TransAmGTA_87,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+RAM_TRX_24,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+RIV_R1T_22,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+SAL_S7_04,US rule,https://www.law.cornell.edu/cfr/text/49/571.111
+VIP_Viper_13,maker manual + US rule,https://vehicleinfo.mopar.com/assets/publications/en-us/Dodge/2013/Viper/2047.pdf#page=79
