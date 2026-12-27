@@ -1,19 +1,19 @@
 car,side_mirrors,centre_mirror,cabin,us_warning_text
 343_Warthog_15,none in the game,own rear view,completed,no
-ACU_IntegraR_01,aimed,own rear view,no hole found,yes
+ACU_IntegraR_01,aimed,own rear view,completed,yes
 ACU_Integra_23,aimed,own rear view,completed,yes
 ACU_NSXTypeS_22,aimed,own rear view,completed,yes
-ACU_RSXTypeS_02,aimed,own rear view,no hole found,yes
+ACU_RSXTypeS_02,aimed,own rear view,completed,yes
 AC_122_Class1_20,none in the game,own rear view,no hole found,no
 AC_6165_Class6100_21,none in the game,own rear view,completed,no
 AC_Class10_15,none in the game,own rear view,no hole found,no
 AH_3000_65,none in the game,own rear view,no hole found,no
 ALF_00_SE048SP_90,none in the game,none in the game,completed,no
-ALF_00_Tipo332_68,aimed,none in the game,no hole found,no
+ALF_00_Tipo332_68,aimed,none in the game,completed,no
 ALF_155_92,aimed,own rear view,completed,no
 ALF_33Stradale_68,aimed,own rear view,completed,no
-ALF_4C_14,aimed,own rear view,no hole found,no
-ALF_8C_08,aimed,own rear view,no hole found,no
+ALF_4C_14,aimed,own rear view,completed,no
+ALF_8C_08,aimed,own rear view,completed,no
 ALF_GiuliaGTAm_21,aimed,own rear view,completed,no
 ALF_GiuliaTZ2_65,aimed,own rear view,no hole found,no
 ALF_Giulia_16,aimed,own rear view,no hole found,no
@@ -35,11 +35,11 @@ AST_VulcanAMRPro_19,aimed,own rear view,completed,no
 ast_vulcan_16,aimed,own rear view,completed,no
 AUD_2_SportQuattro_86,aimed,none in the game,completed,no
 AUD_Etron_18,aimed,own rear view,no hole found,no
-AUD_R8GT_23,aimed,own rear view,no hole found,no
-AUD_R8LMS_09,aimed,own rear view,no hole found,no
+AUD_R8GT_23,aimed,own rear view,completed,no
+AUD_R8LMS_09,aimed,own rear view,completed,no
 AUD_R8Plus_13,aimed,own rear view,no hole found,no
-aud_r8v10plus_16,aimed,live camera only,no hole found,no
-AUD_R8_20,aimed,own rear view,no hole found,no
+aud_r8v10plus_16,aimed,live camera only,completed,no
+AUD_R8_20,aimed,own rear view,completed,no
 AUD_RS3Sedan_20,aimed,own rear view,completed,no
 AUD_RS3_11,aimed,own rear view,completed,no
 AUD_RS4Avant_13,aimed,own rear view,completed,no
@@ -54,18 +54,18 @@ AUD_RS6_15,aimed,own rear view,no hole found,no
 AUD_RS7_13,aimed,own rear view,no hole found,no
 AUD_RS7_21,aimed,own rear view,no hole found,no
 AUD_S1_15,aimed,own rear view,no hole found,no
-AUD_SportQuattro_83,aimed,own rear view,no hole found,no
+AUD_SportQuattro_83,aimed,own rear view,completed,no
 AUD_TTRS_10,aimed,own rear view,no hole found,no
-AZM_AZ1_93,aimed,own rear view,no hole found,no
+AZM_AZ1_93,aimed,own rear view,completed,no
 BAC_Mono_14,aimed,none in the game,no hole found,no
 ben_bentayga_16,aimed,own rear view,no hole found,no
-BEN_ContinentalGTC_21,aimed,own rear view,no hole found,no
+BEN_ContinentalGTC_21,aimed,own rear view,completed,no
 BEN_ContinentalGT_25,aimed,own rear view,no hole found,no
 BMW_2002Turbo_73,aimed,own rear view,completed,no
 BMW_850CSi_96,aimed,own rear view,no hole found,no
-BMW_91_M2FD_20,aimed,none in the game,no hole found,no
+BMW_91_M2FD_20,aimed,none in the game,completed,no
 BMW_98_325iFD_89,aimed,own rear view,no hole found,no
-BMW_E36M3_97,aimed,own rear view,no hole found,no
+BMW_E36M3_97,aimed,own rear view,completed,no
 BMW_E46M3_05,aimed,own rear view,completed,no
 BMW_i8_15,aimed,own rear view,no hole found,no
 bmw_isetta_62,aimed,own rear view,no hole found,no
@@ -76,7 +76,7 @@ BMW_M2FE_23,aimed,own rear view,no hole found,no
 BMW_M2_23,aimed,own rear view,no hole found,no
 BMW_M3E92_08,aimed,own rear view,no hole found,no
 BMW_M3GTS_10,aimed,own rear view,no hole found,no
-BMW_M3_88,aimed,own rear view,no hole found,no
+BMW_M3_88,aimed,own rear view,completed,no
 BMW_M4CS_25,aimed,own rear view,completed,no
 BMW_M4GTS_16,aimed,own rear view,completed,no
 BMW_M4WP_21,aimed,own rear view,no hole found,no
@@ -91,9 +91,9 @@ BMW_M5_95,aimed,own rear view,no hole found,no
 BMW_M8_20,aimed,own rear view,no hole found,no
 BMW_X5M_11,aimed,own rear view,no hole found,no
 BMW_X6M_24,aimed,own rear view,completed,no
-BMW_Z4MCoupe_08,aimed,own rear view,no hole found,no
+BMW_Z4MCoupe_08,aimed,own rear view,completed,no
 BMW_Z4_19,aimed,own rear view,no hole found,no
-BUI_RegalGNX_87,aimed,own rear view,no hole found,yes
+BUI_RegalGNX_87,aimed,own rear view,completed,yes
 CAD_ATSV_16,aimed,own rear view,completed,yes
 CAD_CT4VBlackwing_22,aimed,own rear view,completed,yes
 CAD_CT5VBlackwing_22,aimed,own rear view,completed,yes
@@ -108,34 +108,34 @@ CHE_CamaroSS_69,aimed,own rear view,completed,no
 CHE_CamaroZ28_15,aimed,own rear view,no hole found,yes
 CHE_CamaroZ28_70,aimed,own rear view,no hole found,no
 CHE_CamaroZ28_79,aimed,own rear view,no hole found,no
-che_camarozl1_17,aimed,own rear view,no hole found,yes
+che_camarozl1_17,aimed,own rear view,completed,yes
 CHE_CamaroZL1_24,aimed,own rear view,no hole found,yes
 CHE_Chevelle_70,aimed,own rear view,completed,no
 CHE_CKPickup_73,aimed,own rear view,completed,no
-CHE_CorvetteERay_23,aimed,camera display,no hole found,yes
+CHE_CorvetteERay_23,aimed,camera display,completed,yes
 CHE_CorvetteStingray_67,aimed,own rear view,no hole found,no
 CHE_CorvetteZ06_02,aimed,own rear view,no hole found,yes
 CHE_CorvetteZ06_15,aimed,own rear view,completed,yes
-CHE_CorvetteZ06_23,aimed,camera display,no hole found,yes
+CHE_CorvetteZ06_23,aimed,camera display,completed,yes
 CHE_CorvetteZR1_09,aimed,own rear view,completed,yes
 CHE_CorvetteZR1_19,aimed,own rear view,completed,yes
 CHE_CorvetteZR1_70,aimed,own rear view,no hole found,no
 CHE_CorvetteZR1_95,aimed,own rear view,no hole found,yes
-CHE_Corvette_20,aimed,camera display,no hole found,yes
+CHE_Corvette_20,aimed,camera display,completed,yes
 CHE_Corvette_53,aimed,live camera only,no hole found,no
 CHE_Corvette_60,aimed,live camera only,no hole found,no
 CHE_DebertiDriftTruck_18,aimed,own rear view,no hole found,no
 CHE_ElCaminoSS_70,aimed,own rear view,completed,no
-CHE_ImpalaSS_64,aimed,own rear view,no hole found,no
+CHE_ImpalaSS_64,aimed,own rear view,completed,no
 CHE_ImpalaSS_96,aimed,own rear view,no hole found,yes
 CHE_MonteCarlo_88,aimed,own rear view,completed,yes
-CHE_NovaSS_69,aimed,own rear view,no hole found,no
+CHE_NovaSS_69,aimed,own rear view,completed,no
 CHE_SilveradoLTZ71_20,aimed,live camera only,completed,yes
 CHR_Cuda426_71,aimed,own rear view,no hole found,no
 CIT_2CV_70,aimed,own rear view,no hole found,no
 CIT_Ami_25,aimed,none in the game,no hole found,no
 DAT_2000_69,aimed,own rear view,completed,no
-DAT_269_240Z_72,aimed,none in the game,no hole found,no
+DAT_269_240Z_72,aimed,none in the game,completed,no
 DAT_46_1600WTA_71,aimed,own rear view,no hole found,no
 DAT_5_240ZRallye_72,aimed,own rear view,completed,no
 DAT_Baby_65,aimed,own rear view,completed,no
@@ -145,18 +145,18 @@ DOD_43_ViperFD_06,aimed,none in the game,completed,no
 DOD_ChallengerHellcat_15,aimed,own rear view,no hole found,yes
 DOD_ChallengerHemi_70,aimed,own rear view,no hole found,no
 DOD_ChallengerSRT_22,aimed,own rear view,no hole found,yes
-DOD_ChargerDaytona_69,aimed,own rear view,no hole found,no
+DOD_ChargerDaytona_69,aimed,own rear view,completed,no
 DOD_ChargerRT_69,aimed,own rear view,no hole found,no
 dod_chargersrthellcat_15,aimed,own rear view,no hole found,yes
-DOD_Dart_68,none in the game,own rear view,no hole found,no
-DOD_Demon170_23,aimed,own rear view,no hole found,yes
+DOD_Dart_68,none in the game,own rear view,completed,no
+DOD_Demon170_23,aimed,own rear view,completed,yes
 DOD_Demon_18,aimed,own rear view,no hole found,yes
 DOD_DurangoHellcat_21,aimed,own rear view,no hole found,yes
-DOD_RamSRT10_06,aimed,live camera only,no hole found,yes
+DOD_RamSRT10_06,aimed,live camera only,completed,yes
 dod_superbee_70,aimed,own rear view,no hole found,no
 DOD_ViperACR_16,aimed,own rear view,completed,yes
 DOD_ViperGTSACRFE_99,aimed,none in the game,completed,no
-DOD_ViperGTSACR_99,aimed,own rear view,no hole found,yes
+DOD_ViperGTSACR_99,aimed,own rear view,completed,yes
 DOD_ViperSRT10ACR_08,aimed,own rear view,completed,yes
 EUN_Cosmo_90,aimed,own rear view,no hole found,no
 EXO_ExocetSportV8_18,aimed,none in the game,no hole found,no
@@ -165,31 +165,31 @@ FER_24_330P4_67,aimed,own rear view,completed,no
 FER_250GTLusso_63,aimed,own rear view,completed,no
 FER_250GTO_64,none in the game,own rear view,no hole found,no
 FER_275GTS_67,aimed,own rear view,no hole found,no
-FER_296GTB_22,aimed,own rear view,no hole found,no
-FER_355Berlinetta_94,aimed,own rear view,no hole found,no
+FER_296GTB_22,aimed,own rear view,completed,no
+FER_355Berlinetta_94,aimed,own rear view,completed,no
 FER_458Speciale_15,aimed,own rear view,completed,no
 fer_488gtb_16,aimed,own rear view,completed,no
-FER_488Pista_19,aimed,own rear view,no hole found,no
+FER_488Pista_19,aimed,own rear view,completed,no
 FER_512S_70,aimed,live camera only,completed,no
 FER_512TR_91,aimed,own rear view,completed,no
 FER_599XXEvolution_12,aimed,own rear view,completed,no
 FER_599XX_10,aimed,own rear view,no hole found,no
-FER_812Superfast_18,aimed,own rear view,no hole found,no
+FER_812Superfast_18,aimed,own rear view,completed,no
 FER_Dino246_69,aimed,own rear view,no hole found,no
 FER_Enzo_02,aimed,own rear view,completed,no
-FER_F12tdf_15,aimed,own rear view,no hole found,no
+FER_F12tdf_15,aimed,own rear view,completed,no
 FER_F142_10,aimed,own rear view,completed,no
-FER_F40Competizione_89,aimed,own rear view,no hole found,no
+FER_F40Competizione_89,aimed,own rear view,completed,no
 FER_F40_87,aimed,own rear view,completed,no
-FER_F430Scuderia_07,aimed,own rear view,no hole found,no
+FER_F430Scuderia_07,aimed,own rear view,completed,no
 fer_f50gt_96,aimed,none in the game,no hole found,no
 FER_F50_95,aimed,own rear view,completed,no
-FER_F80_25,aimed,none in the game,no hole found,no
-FER_F8Tributo_20,aimed,own rear view,no hole found,no
+FER_F80_25,aimed,none in the game,completed,no
+FER_F8Tributo_20,aimed,own rear view,completed,no
 FER_FXXKEvoWP_18,aimed,none in the game,no hole found,no
 FER_FXXKEvo_18,aimed,none in the game,no hole found,no
-fer_fxxk_16,aimed,live camera only,no hole found,no
-FER_FXX_05,none in the game,live camera only,no hole found,no
+fer_fxxk_16,aimed,live camera only,completed,no
+FER_FXX_05,none in the game,live camera only,completed,no
 FER_GTO_84,aimed,own rear view,no hole found,no
 FER_J50PO_17,aimed,own rear view,completed,no
 FER_J50_17,aimed,own rear view,completed,no
@@ -198,18 +198,18 @@ FER_MonzaSP2_19,aimed,none in the game,completed,no
 FER_Portofino_18,aimed,own rear view,no hole found,no
 FER_Purosangue_24,aimed,own rear view,completed,no
 FER_Roma_21,aimed,own rear view,no hole found,no
-FER_SF90Stradale_20,aimed,own rear view,no hole found,no
+FER_SF90Stradale_20,aimed,own rear view,completed,no
 FIA_124Spider_17,aimed,own rear view,no hole found,yes
 FIA_131AbarthStradale_80,aimed,own rear view,no hole found,no
 FIA_595SS_68,none in the game,own rear view,no hole found,no
 FIA_695Abarth_16,aimed,own rear view,completed,no
-FIA_Panda_87,aimed,own rear view,no hole found,no
+FIA_Panda_87,aimed,own rear view,completed,no
 FOR_11_F150TrophyTruck_14,none in the game,own rear view,completed,no
 FOR_13_MustangFD_15,aimed,none in the game,no hole found,no
 FOR_14_FiestaGRC_17,aimed,own rear view,completed,no
 FOR_2069_BroncoR_20,aimed,live camera only,no hole found,no
 FOR_25_Ultra4Bronco_17,aimed,live camera only,no hole found,no
-FOR_2_GT40_66,none in the game,own rear view,no hole found,no
+FOR_2_GT40_66,none in the game,own rear view,completed,no
 FOR_4_ElectricSupervan_22,aimed,none in the game,no hole found,no
 FOR_4_FocusWRC_01,aimed,none in the game,completed,no
 FOR_5_EscortMk2_77,none in the game,own rear view,no hole found,no
@@ -218,9 +218,9 @@ FOR_Capri_74,none in the game,own rear view,completed,no
 FOR_Coupe_32,aimed,own rear view,no hole found,no
 for_crownvictoria_10,aimed,own rear view,completed,yes
 FOR_DebertiMustang_18,aimed,own rear view,no hole found,no
-FOR_EscortRSCosworth_92,aimed,live camera only,no hole found,no
+FOR_EscortRSCosworth_92,aimed,live camera only,completed,no
 FOR_F150FE_83,none in the game,none in the game,no hole found,no
-FOR_F150Lightning_22,aimed,own rear view,no hole found,yes
+FOR_F150Lightning_22,aimed,own rear view,completed,yes
 FOR_F150RaptorRWP_23,aimed,own rear view,completed,no
 FOR_F150RaptorR_23,aimed,own rear view,completed,yes
 FOR_F150_83,aimed,own rear view,completed,no
@@ -232,21 +232,21 @@ for_focusrs_03,aimed,own rear view,completed,no
 FOR_FocusRS_09,aimed,own rear view,no hole found,no
 FOR_FocusRS_17,aimed,own rear view,completed,no
 FOR_FocusST_22,aimed,own rear view,completed,no
-for_gt_05,aimed,own rear view,no hole found,yes
+for_gt_05,aimed,own rear view,completed,yes
 FOR_MSportFiesta_17,aimed,none in the game,no hole found,no
-for_mustangboss302_69,aimed,own rear view,no hole found,no
+for_mustangboss302_69,aimed,own rear view,completed,no
 FOR_MustangCobraR_00,aimed,own rear view,no hole found,yes
 FOR_MustangDarkHorse_24,aimed,own rear view,no hole found,yes
 FOR_MustangGT390FE_68,aimed,own rear view,completed,no
 FOR_MustangGT390_68,aimed,own rear view,completed,no
 FOR_MustangGT500_13,aimed,own rear view,completed,yes
-FOR_MustangGT500_20,aimed,own rear view,no hole found,yes
+FOR_MustangGT500_20,aimed,own rear view,completed,yes
 FOR_MustangGTD_25,aimed,own rear view,completed,yes
 FOR_MustangGT_24,aimed,own rear view,no hole found,yes
 FOR_MustangRTRSpec5_18,aimed,own rear view,no hole found,no
-FOR_MustangSVTCobraR_93,aimed,own rear view,no hole found,yes
-FOR_Mustang_65,aimed,own rear view,no hole found,no
-FOR_Phoenix_16,aimed,own rear view,no hole found,no
+FOR_MustangSVTCobraR_93,aimed,own rear view,completed,yes
+FOR_Mustang_65,aimed,own rear view,completed,no
+FOR_Phoenix_16,aimed,own rear view,completed,no
 for_pursuitute_15,aimed,own rear view,completed,no
 FOR_RacingPuma_99,aimed,own rear view,no hole found,no
 FOR_RangerT6_14,aimed,none in the game,no hole found,no
@@ -260,7 +260,7 @@ FOR_Thunderbird_57,aimed,own rear view,no hole found,no
 FOR_TransitSSV_11,aimed,none in the game,no hole found,no
 FOR_XBFalconGT_73,aimed,own rear view,no hole found,no
 FUN_F9_18,aimed,own rear view,no hole found,no
-GIN_G40_19,aimed,own rear view,no hole found,no
+GIN_G40_19,aimed,own rear view,completed,no
 GMA_T50_22,none in the game,none in the game,completed,no
 GMC_HummerEV_22,aimed,camera display,completed,yes
 GMC_Jimmy_70,aimed,own rear view,no hole found,no
@@ -271,9 +271,9 @@ HEN_VenomF5_21,aimed,none in the game,completed,no
 HEN_VenomGT_12,aimed,live camera only,completed,no
 HOL_530_MalooFD_16,aimed,own rear view,completed,no
 HOL_HSVGTSMaloo_16,aimed,own rear view,completed,no
-HOL_HSVGTS_14,aimed,own rear view,no hole found,no
+HOL_HSVGTS_14,aimed,own rear view,completed,no
 HOL_MonaroGTS_68,aimed,own rear view,no hole found,no
-HOL_Torana_77,aimed,own rear view,no hole found,no
+HOL_Torana_77,aimed,own rear view,completed,no
 HON_19_CRXWTA_90,aimed,own rear view,completed,no
 HON_21_CivicWTA_92,aimed,none in the game,completed,no
 HON_33_IntegraWTA_01,aimed,none in the game,no hole found,no
@@ -282,7 +282,7 @@ HON_Acty_94,aimed,own rear view,completed,no
 HON_Acty_Jobs_94,aimed,own rear view,completed,no
 HON_Acty_Traffic_94,none in the game,none in the game,no hole found,no
 HON_Beat_91,aimed,own rear view,no hole found,no
-HON_City_84,aimed,own rear view,no hole found,no
+HON_City_84,aimed,own rear view,completed,no
 HON_CivicRS_74,aimed,own rear view,completed,no
 HON_CivicR_04,aimed,own rear view,no hole found,no
 HON_CivicSi_86,aimed,own rear view,no hole found,no
@@ -293,70 +293,70 @@ HON_CivicTypeR_18,aimed,own rear view,completed,no
 HON_CivicTypeR_23,aimed,own rear view,completed,no
 HON_CivicTypeR_97,aimed,own rear view,completed,no
 HON_CRXMugen_84,aimed,own rear view,completed,no
-HON_CRXsi_91,aimed,own rear view,no hole found,no
+HON_CRXsi_91,aimed,own rear view,completed,no
 HON_e_22,camera screen,camera display,no hole found,no
 HON_e_Traffic_22,none in the game,none in the game,no hole found,no
 HON_N600_70,aimed,own rear view,no hole found,no
-HON_NSXRGT_05,aimed,own rear view,no hole found,no
+HON_NSXRGT_05,aimed,own rear view,completed,no
 HON_NSXR_05,aimed,own rear view,completed,no
 HON_NSXR_92,aimed,own rear view,completed,no
 HON_Prelude_00,aimed,own rear view,no hole found,no
 HON_Prelude_94,aimed,own rear view,completed,no
-HON_S2000TG_03,aimed,own rear view,no hole found,no
-HON_S2000_03,aimed,own rear view,no hole found,no
+HON_S2000TG_03,aimed,own rear view,completed,no
+HON_S2000_03,aimed,own rear view,completed,no
 HON_S660_16,aimed,own rear view,completed,no
-HON_S800_70,aimed,own rear view,no hole found,no
+HON_S800_70,aimed,own rear view,completed,no
 HON_TrophyTruck_15,aimed,own rear view,no hole found,no
 HON_ZGT_72,aimed,own rear view,completed,no
-HYU_i20N_22,aimed,own rear view,no hole found,no
+HYU_i20N_22,aimed,own rear view,completed,no
 HYU_i30N_20,aimed,own rear view,no hole found,no
 HYU_Ioniq5N_23,aimed,own rear view,completed,no
-HYU_NVision74_22,aimed,own rear view,no hole found,no
+HYU_NVision74_22,aimed,own rear view,completed,no
 HYU_VelosterN_19,aimed,own rear view,completed,no
-JAG_CX75_10,aimed,live camera only,no hole found,no
+JAG_CX75_10,aimed,live camera only,completed,no
 JAG_DType_56,none in the game,live camera only,no hole found,no
-JAG_EtypeLightweight_64,none in the game,own rear view,no hole found,no
+JAG_EtypeLightweight_64,none in the game,own rear view,completed,no
 JAG_Etype_61,aimed,own rear view,no hole found,no
 JAG_XJ220S_93,aimed,own rear view,completed,no
 JAG_XJ220_93,aimed,own rear view,completed,no
 JAG_XJR15_91,aimed,own rear view,no hole found,no
 JAG_XJSFE_90,aimed,own rear view,no hole found,no
 JAG_XJS_90,aimed,own rear view,no hole found,no
-JAG_XKRSGT_15,aimed,own rear view,no hole found,no
+JAG_XKRSGT_15,aimed,own rear view,completed,no
 JEE_4422_Trophy_19,aimed,none in the game,no hole found,no
-JEE_DebertiWrangler_13,aimed,live camera only,no hole found,no
+JEE_DebertiWrangler_13,aimed,live camera only,completed,no
 JEE_Gladiator_20,aimed,own rear view,completed,yes
 JEE_Trackhawk_18,aimed,own rear view,no hole found,yes
 JEE_Trailcat_17,aimed,own rear view,completed,no
-JEE_Wrangler_12,aimed,own rear view,no hole found,yes
+JEE_Wrangler_12,aimed,own rear view,completed,yes
 JEE_Wrangler_Traffic_12,none in the game,none in the game,no hole found,no
-JIM_HammerHeadBuggy_19,aimed,none in the game,no hole found,no
-JIM_TrophyTruck_19,aimed,none in the game,no hole found,no
+JIM_HammerHeadBuggy_19,aimed,none in the game,completed,no
+JIM_TrophyTruck_19,aimed,none in the game,completed,no
 KOE_AgeraRS_17,aimed,none in the game,no hole found,no
 KOE_Agera_11,aimed,own rear view,completed,no
 KOE_CCGT_08,aimed,none in the game,completed,no
-KOE_Gemera_24,aimed,live camera only,no hole found,no
+KOE_Gemera_24,aimed,live camera only,completed,no
 KOE_Jesko_20,aimed,own rear view,no hole found,no
 koe_one_15,aimed,none in the game,completed,no
-koe_regera_16,aimed,own rear view,no hole found,no
-KTM_XBowGT4_18,aimed,none in the game,no hole found,no
+koe_regera_16,aimed,own rear view,completed,no
+KTM_XBowGT4_18,aimed,none in the game,completed,no
 LAM_63_Essenza_21,aimed,none in the game,completed,no
-LAM_AventadorSVJ_19,aimed,live camera only,no hole found,no
-LAM_AventadorUltimae_22,aimed,own rear view,no hole found,no
+LAM_AventadorSVJ_19,aimed,live camera only,completed,no
+LAM_AventadorUltimae_22,aimed,own rear view,completed,no
 LAM_Bellissima_17,aimed,own rear view,completed,no
-LAM_Countach_23,aimed,own rear view,no hole found,no
-LAM_Countach_88,aimed,live camera only,no hole found,no
+LAM_Countach_23,aimed,own rear view,completed,no
+LAM_Countach_88,aimed,live camera only,completed,no
 LAM_DiabloGTR_99,aimed,none in the game,no hole found,no
 LAM_DiabloSV_97,aimed,live camera only,completed,no
-LAM_Espada400GT_73,none in the game,none in the game,no hole found,no
-LAM_GallardoLP570Spyder_12,aimed,own rear view,no hole found,no
+LAM_Espada400GT_73,none in the game,none in the game,completed,no
+LAM_GallardoLP570Spyder_12,aimed,own rear view,completed,no
 LAM_HuracanEVOSpyder_22,aimed,own rear view,no hole found,no
 LAM_HuracanEVO_20,aimed,own rear view,completed,no
 LAM_HuracanSterrato_23,aimed,live camera only,completed,no
 LAM_HuracanSTO_21,aimed,live camera only,completed,no
 LAM_HuracanTecnica_23,aimed,own rear view,completed,no
 LAM_Huracan_15,aimed,own rear view,completed,no
-LAM_LP6704SV_10,aimed,own rear view,no hole found,no
+LAM_LP6704SV_10,aimed,own rear view,completed,no
 LAM_LP7004_12,aimed,own rear view,completed,no
 LAM_MiuraP400_67,none in the game,own rear view,completed,no
 LAM_Revuelto_24,aimed,own rear view,completed,no
@@ -377,23 +377,23 @@ LEX_RCF_15,aimed,own rear view,no hole found,no
 LIN_Continental_62,aimed,own rear view,no hole found,no
 LOT_00_ExigeWTA_18,aimed,none in the game,no hole found,no
 LOT_EliseGT1_97,aimed,none in the game,no hole found,no
-LOT_Elise_99,aimed,own rear view,no hole found,no
+LOT_Elise_99,aimed,own rear view,completed,no
 LOT_Emira_23,aimed,own rear view,completed,no
 LOT_Esprit_02,aimed,own rear view,completed,no
-LOT_EvijaFE_20,camera screen,none in the game,no hole found,no
-LOT_Evija_20,camera screen,none in the game,no hole found,no
+LOT_EvijaFE_20,camera screen,none in the game,completed,no
+LOT_Evija_20,camera screen,none in the game,completed,no
 LOT_ExigeCup430_18,aimed,live camera only,completed,no
 LR_Defender_20,aimed,own rear view,completed,no
 lr_rangeroversvr_15,aimed,own rear view,no hole found,no
-LR_RangeRover_70,aimed,own rear view,no hole found,no
+LR_RangeRover_70,aimed,own rear view,completed,no
 LUC_Air_23,aimed,own rear view,completed,yes
 MAS_Ghibli_97,aimed,own rear view,no hole found,no
 MAS_MC12Corsa_06,aimed,none in the game,no hole found,no
 MAS_MC12_04,aimed,none in the game,completed,no
-MAS_MC20_22,aimed,own rear view,no hole found,no
+MAS_MC20_22,aimed,own rear view,completed,no
 MAZ_00_MX5Cup_17,aimed,own rear view,no hole found,no
-MAZ_123_808Wagon_74,aimed,none in the game,no hole found,no
-MAZ_55_787B_91,aimed,none in the game,no hole found,no
+MAZ_123_808Wagon_74,aimed,none in the game,completed,no
+MAZ_55_787B_91,aimed,none in the game,completed,no
 MAZ_99_RX8FD_19,aimed,none in the game,completed,no
 MAZ_Cosmo_72,aimed,own rear view,no hole found,no
 MAZ_Furai_08,aimed,none in the game,no hole found,no
@@ -402,8 +402,8 @@ MAZ_Mazdaspeed3_Traffic_10,none in the game,none in the game,no hole found,no
 MAZ_MiataFE_94,aimed,own rear view,no hole found,no
 MAZ_Miata_94,aimed,own rear view,no hole found,no
 MAZ_MX5RF_22,aimed,own rear view,no hole found,yes
-MAZ_MX5_05,aimed,own rear view,no hole found,yes
-MAZ_MX5_13,aimed,own rear view,no hole found,yes
+MAZ_MX5_05,aimed,own rear view,completed,yes
+MAZ_MX5_13,aimed,own rear view,completed,yes
 MAZ_MX5_16,aimed,own rear view,no hole found,yes
 MAZ_RX3FE_73,aimed,own rear view,completed,no
 MAZ_RX3_73,aimed,own rear view,completed,no
@@ -417,15 +417,15 @@ MCL_570S_16,aimed,own rear view,completed,no
 MCL_600LT_19,aimed,own rear view,no hole found,no
 MCL_620R_21,aimed,own rear view,completed,no
 MCL_650SSpider_14,aimed,own rear view,no hole found,no
-MCL_765LT_21,aimed,own rear view,no hole found,no
+MCL_765LT_21,aimed,own rear view,completed,no
 MCL_Artura_23,aimed,own rear view,no hole found,no
 MCL_F1GT_97,aimed,none in the game,completed,no
 MCL_F1_93,aimed,own rear view,completed,no
-MCL_MP412C_11,aimed,own rear view,no hole found,no
+MCL_MP412C_11,aimed,own rear view,completed,no
 MCL_P1_13,aimed,own rear view,completed,no
 MCL_Sabre_21,aimed,own rear view,completed,no
 MCL_Speedtail_19,camera screen,none in the game,no hole found,no
-MCL_W1_25,aimed,camera display,no hole found,no
+MCL_W1_25,aimed,camera display,completed,no
 MER_190EFE_90,aimed,own rear view,no hole found,no
 MER_190E_90,aimed,own rear view,no hole found,no
 MER_300slr_55,none in the game,own rear view,completed,no
@@ -446,7 +446,7 @@ MER_G65AMG_13,aimed,own rear view,no hole found,no
 MER_G65AMG_Traffic_13,none in the game,none in the game,no hole found,no
 MER_GTBlackSeriesWP_21,aimed,own rear view,completed,no
 MER_GTBlackSeries_21,aimed,own rear view,completed,no
-MER_SL63AMG_22,aimed,own rear view,no hole found,no
+MER_SL63AMG_22,aimed,own rear view,completed,no
 MER_SL65AMG_09,aimed,own rear view,no hole found,no
 MER_SLC43AMG_20,aimed,own rear view,no hole found,no
 MER_Unimog_17,aimed,none in the game,no hole found,no
@@ -466,21 +466,21 @@ MIT_GalantVR4_92,aimed,own rear view,completed,no
 MIT_GalantVR4_Traffic_92,none in the game,none in the game,no hole found,no
 MIT_GTO_97,aimed,own rear view,no hole found,no
 MIT_LancerEvoIII_95,aimed,own rear view,completed,no
-MIT_LancerEvoIXMR_06,aimed,own rear view,no hole found,no
+MIT_LancerEvoIXMR_06,aimed,own rear view,completed,no
 MIT_LancerEvoVIIIMRWP_04,aimed,own rear view,completed,no
 MIT_LancerEvoVIIIMR_04,aimed,own rear view,completed,no
 MIT_LancerEvoVITME_01,aimed,own rear view,completed,no
-MIT_LancerEvoXGSR_08,aimed,own rear view,no hole found,no
-MIT_PajeroEvo_97,aimed,own rear view,no hole found,no
+MIT_LancerEvoXGSR_08,aimed,own rear view,completed,no
+MIT_PajeroEvo_97,aimed,own rear view,completed,no
 MIT_Pajero_95,aimed,own rear view,completed,no
 MIT_Pajero_Traffic_95,none in the game,none in the game,no hole found,no
-MIT_Starion_88,aimed,own rear view,no hole found,no
+MIT_Starion_88,aimed,own rear view,completed,no
 NIS_00_240RSWRC_83,aimed,own rear view,no hole found,no
 NIS_11_Skyline_84,aimed,own rear view,completed,no
-NIS_12_SkylineGTR_90,aimed,own rear view,no hole found,no
-NIS_23_Skyline_98,aimed,own rear view,no hole found,no
+NIS_12_SkylineGTR_90,aimed,own rear view,completed,no
+NIS_23_Skyline_98,aimed,own rear view,completed,no
 NIS_240SX_94,aimed,own rear view,no hole found,no
-NIS_32_SkylineWTA_93,aimed,own rear view,no hole found,no
+NIS_32_SkylineWTA_93,aimed,own rear view,completed,no
 NIS_36_SilviaWTA_00,aimed,own rear view,no hole found,no
 NIS_370ZNismo_19,aimed,live camera only,completed,yes
 NIS_370Z_10,aimed,own rear view,completed,yes
@@ -488,7 +488,7 @@ NIS_510_70,aimed,own rear view,completed,no
 NIS_64_ZFD_23,aimed,none in the game,no hole found,no
 NIS_777_240SXFD_97,aimed,none in the game,no hole found,no
 NIS_BE1_87,aimed,own rear view,no hole found,no
-NIS_Fairlady432Z_69,aimed,own rear view,no hole found,no
+NIS_Fairlady432Z_69,aimed,own rear view,completed,no
 NIS_FairladyZvSTwinTurbo_94,aimed,own rear view,completed,no
 NIS_FairladyZ_03,aimed,own rear view,no hole found,no
 NIS_Figaro_91,aimed,own rear view,no hole found,no
@@ -501,7 +501,7 @@ NIS_GTRNISMO_24,aimed,own rear view,completed,yes
 NIS_GTRTG_12,aimed,own rear view,no hole found,no
 NIS_GTR_12,aimed,own rear view,no hole found,no
 NIS_GTR_17,aimed,own rear view,no hole found,yes
-NIS_Pao_89,aimed,own rear view,no hole found,no
+NIS_Pao_89,aimed,own rear view,completed,no
 NIS_Patrol_72,aimed,own rear view,completed,no
 NIS_PulsarGTIR_90,aimed,own rear view,no hole found,no
 NIS_R390_98,aimed,own rear view,completed,no
@@ -516,10 +516,10 @@ NIS_Skyline2000GTR_71,aimed,own rear view,no hole found,no
 NIS_Skyline400R_96,aimed,own rear view,no hole found,no
 NIS_SkylineAutech_98,aimed,own rear view,completed,no
 NIS_SkylineGTRVSpecII_00,aimed,own rear view,completed,no
-NIS_SkylineGTR_73,aimed,own rear view,no hole found,no
+NIS_SkylineGTR_73,aimed,own rear view,completed,no
 NIS_SkylineGTR_92,aimed,own rear view,completed,no
 NIS_SkylineGTR_97,aimed,own rear view,no hole found,no
-NIS_SkylineGTSR_87,aimed,own rear view,no hole found,no
+NIS_SkylineGTSR_87,aimed,own rear view,completed,no
 NIS_SkylineTurboRS_83,aimed,own rear view,no hole found,no
 NIS_Stagea_97,aimed,own rear view,completed,no
 NIS_Stagea_Traffic_97,none in the game,none in the game,no hole found,no
@@ -534,42 +534,42 @@ PAG_ZondaR_10,aimed,none in the game,no hole found,no
 PEE_P50Trolli_62,aimed,none in the game,no hole found,no
 PEE_P50_62,aimed,none in the game,no hole found,no
 PEN_Cholla_11,none in the game,own rear view,completed,no
-PEU_205Rallye_91,aimed,own rear view,no hole found,no
+PEU_205Rallye_91,aimed,own rear view,completed,no
 PEU_205T16_84,aimed,own rear view,completed,no
 PEU_207Super2000_07,aimed,none in the game,completed,no
 PG_BoxTruck_Traffic_14,none in the game,none in the game,no hole found,no
 PG_Bus_Traffic_14,none in the game,none in the game,no hole found,no
 PG_FlatbedTruck_Traffic_18,none in the game,none in the game,no hole found,no
 PLY_Barracuda_68,aimed,own rear view,no hole found,no
-PLY_Fury_58,aimed,own rear view,no hole found,no
+PLY_Fury_58,aimed,own rear view,completed,no
 POL_51_RZRDakar_21,aimed,none in the game,no hole found,no
 POL_RZRProXP_21,aimed,none in the game,completed,no
 PON_FirebirdTransAm_77,aimed,own rear view,no hole found,no
-PON_TransAmGTA_87,aimed,own rear view,no hole found,yes
+PON_TransAmGTA_87,aimed,own rear view,completed,yes
 POR_00_CaymanWTA_05,none in the game,none in the game,completed,no
 POR_00_MacanRR_18,aimed,none in the game,no hole found,no
 POR_186_959_86,aimed,live camera only,no hole found,no
-POR_203_961_87,aimed,own rear view,no hole found,no
+POR_203_961_87,aimed,own rear view,completed,no
 POR_3_917LHFE_70,none in the game,none in the game,no hole found,no
 POR_3_917LH_70,none in the game,none in the game,completed,no
 POR_65_911Desert_85,aimed,none in the game,completed,no
-POR_70_935_19,aimed,own rear view,no hole found,no
+POR_70_935_19,aimed,own rear view,completed,no
 POR_718CaymanGT4RS_22,aimed,own rear view,completed,no
-POR_718CaymanGTS_18,aimed,own rear view,no hole found,no
+POR_718CaymanGTS_18,aimed,own rear view,completed,no
 POR_911Dakar_23,aimed,own rear view,no hole found,no
-POR_911GT2ID_95,aimed,own rear view,no hole found,no
-por_911gt2_95,aimed,own rear view,no hole found,no
-POR_911GT3RS_12,aimed,own rear view,no hole found,no
-POR_911GT3RS_18,aimed,own rear view,no hole found,no
-POR_911GT3RS_23,aimed,own rear view,no hole found,no
-POR_911GT3_21,aimed,own rear view,no hole found,no
+POR_911GT2ID_95,aimed,own rear view,completed,no
+por_911gt2_95,aimed,own rear view,completed,no
+POR_911GT3RS_12,aimed,own rear view,completed,no
+POR_911GT3RS_18,aimed,own rear view,completed,no
+POR_911GT3RS_23,aimed,own rear view,completed,no
+POR_911GT3_21,aimed,own rear view,completed,no
 POR_911LuftAuto_85,aimed,own rear view,no hole found,no
 POR_911TurboS_23,aimed,own rear view,no hole found,no
 POR_911TurboS_93,aimed,own rear view,no hole found,no
 POR_911Turbo_82,aimed,own rear view,completed,no
 POR_918Spyder_14,aimed,own rear view,completed,no
 por_928gts_93,aimed,own rear view,completed,no
-por_944turbo_89,aimed,own rear view,no hole found,no
+por_944turbo_89,aimed,own rear view,completed,no
 por_959_87,aimed,own rear view,no hole found,no
 POR_962CRS_93,aimed,none in the game,no hole found,no
 POR_968TurboS_93,aimed,own rear view,completed,no
@@ -580,8 +580,8 @@ POR_CarreraGT_03,aimed,own rear view,no hole found,no
 por_carrerars_73,aimed,own rear view,no hole found,no
 POR_Cayenne_18,aimed,own rear view,no hole found,no
 POR_MacanGTS_25,aimed,own rear view,completed,no
-POR_MissionR_22,none in the game,none in the game,no hole found,no
-POR_Raymond_17,aimed,own rear view,no hole found,no
+POR_MissionR_22,none in the game,none in the game,completed,no
+POR_Raymond_17,aimed,own rear view,completed,no
 POR_TaycanTurboS_20,aimed,own rear view,completed,no
 rad_rxc_15,aimed,live camera only,no hole found,no
 RAM_TRX_24,aimed,own rear view,completed,yes
@@ -590,23 +590,23 @@ REN_4L_68,aimed,own rear view,no hole found,no
 REN_5Turbo_80,aimed,own rear view,completed,no
 REN_8Gordini_67,aimed,own rear view,completed,no
 REN_ClioWilliams_93,aimed,own rear view,completed,no
-REN_MeganeR26R_08,aimed,own rear view,no hole found,no
+REN_MeganeR26R_08,aimed,own rear view,completed,no
 REN_MeganeRS250_10,aimed,own rear view,no hole found,no
-REN_MeganeRS_18,aimed,own rear view,no hole found,no
+REN_MeganeRS_18,aimed,own rear view,completed,no
 REN_SportSpider_98,aimed,own rear view,no hole found,no
-RIM_Nevera_21,aimed,own rear view,no hole found,no
-RIV_R1T_22,aimed,own rear view,no hole found,yes
+RIM_Nevera_21,aimed,own rear view,completed,no
+RIV_R1T_22,aimed,own rear view,completed,yes
 RJ_37_Pro2Truck_16,none in the game,none in the game,no hole found,no
 RJ_37_Pro4_20,none in the game,none in the game,completed,no
 SAL_S7LM_17,aimed,none in the game,completed,no
-SAL_S7_04,aimed,live camera only,no hole found,yes
+SAL_S7_04,aimed,live camera only,completed,yes
 SHE_Cobra427_65,none in the game,live camera only,no hole found,no
 SHE_CobraDaytona_65,aimed,own rear view,completed,no
 SIE_00_700R_21,aimed,none in the game,completed,no
 SIE_00_RX3_21,aimed,none in the game,completed,no
 SIE_23_Alpha_20,aimed,none in the game,completed,no
 SUB_00_VT18X_18,aimed,none in the game,no hole found,no
-SUB_BRAT_81,aimed,own rear view,no hole found,no
+SUB_BRAT_81,aimed,own rear view,completed,no
 SUB_BRZFE_22,aimed,own rear view,no hole found,no
 SUB_BRZ_13,aimed,own rear view,completed,no
 SUB_BRZ_22,aimed,own rear view,no hole found,no
@@ -650,7 +650,7 @@ TOY_CrownTaxi_05,aimed,own rear view,completed,no
 TOY_CrownTaxi_Traffic_05,none in the game,none in the game,no hole found,no
 TOY_FJ40_75,aimed,own rear view,completed,no
 TOY_GR86_22,aimed,own rear view,no hole found,no
-TOY_GRCorolla_23,aimed,own rear view,no hole found,no
+TOY_GRCorolla_23,aimed,own rear view,completed,no
 TOY_GT86_13,aimed,own rear view,no hole found,no
 TOY_GT86_Stories_13,aimed,own rear view,no hole found,no
 TOY_HiluxArctic_14,aimed,live camera only,no hole found,no
@@ -658,9 +658,9 @@ TOY_JPNTaxi_17,aimed,own rear view,completed,no
 TOY_JPNTaxi_Traffic_17,none in the game,none in the game,no hole found,no
 TOY_LandCruiserArctic_16,aimed,own rear view,completed,no
 TOY_LandCruiser_25,aimed,own rear view,completed,no
-TOY_MR2GT_95,aimed,own rear view,no hole found,no
-TOY_MR2SC_89,aimed,own rear view,no hole found,no
-TOY_Prius_24,aimed,own rear view,no hole found,no
+TOY_MR2GT_95,aimed,own rear view,completed,no
+TOY_MR2SC_89,aimed,own rear view,completed,no
+TOY_Prius_24,aimed,own rear view,completed,no
 TOY_ScallopID_26,aimed,own rear view,no hole found,no
 TOY_Scallop_26,aimed,own rear view,no hole found,no
 TOY_Sera_91,aimed,own rear view,no hole found,no
@@ -680,27 +680,27 @@ TOY_TacomaTRDPro_19,aimed,own rear view,completed,no
 TOY_YarisGR_21,aimed,own rear view,no hole found,no
 TVR_Cerbera_98,aimed,own rear view,no hole found,no
 TVR_Griffith_18,aimed,own rear view,completed,no
-TVR_Sagaris_05,aimed,own rear view,no hole found,no
+TVR_Sagaris_05,aimed,own rear view,completed,no
 ULT_EvolutionCoupe_15,aimed,none in the game,no hole found,no
-VAU_AstraVXR_06,aimed,own rear view,no hole found,no
+VAU_AstraVXR_06,aimed,own rear view,completed,no
 VIP_Viper_13,aimed,own rear view,completed,yes
-VOL_242Turbo_83,aimed,own rear view,no hole found,no
-VW_34_BeetleGRC_17,aimed,none in the game,no hole found,no
+VOL_242Turbo_83,aimed,own rear view,completed,no
+VW_34_BeetleGRC_17,aimed,none in the game,completed,no
 VW_Beetle_66,aimed,own rear view,completed,no
 VW_Caddy_82,aimed,own rear view,no hole found,no
 VW_Class5Bug_69,none in the game,own rear view,no hole found,no
 VW_Corrado_95,aimed,own rear view,no hole found,no
 VW_GolfGTi16vMk2_92,aimed,own rear view,no hole found,no
-VW_GolfGTI_83,aimed,own rear view,no hole found,no
+VW_GolfGTI_83,aimed,own rear view,completed,no
 VW_GolfRallye_89,aimed,own rear view,no hole found,no
 VW_GolfR_10,aimed,own rear view,no hole found,no
-VW_GolfR_14,aimed,own rear view,no hole found,no
+VW_GolfR_14,aimed,own rear view,completed,no
 VW_GolfR_19,aimed,own rear view,no hole found,no
 VW_GolfR_22,aimed,own rear view,completed,no
 VW_IDBuzz_25,aimed,own rear view,completed,no
 VW_SciroccoR_11,aimed,own rear view,no hole found,no
-VW_Type2_63,aimed,live camera only,no hole found,no
+VW_Type2_63,aimed,live camera only,completed,no
 WUL_HongguangSFE_20,none in the game,none in the game,completed,no
 WUL_HongguangS_20,aimed,own rear view,completed,no
-WUL_MiniEV_22,aimed,own rear view,no hole found,no
+WUL_MiniEV_22,aimed,own rear view,completed,no
 ZEN_TSRS_19,aimed,none in the game,no hole found,no

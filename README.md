@@ -4,7 +4,7 @@ Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirr
 
 ![Left and right side mirror of a BAC Mono](docs/side-mirror.jpg)
 
-*In the game with 0.8.0, BAC Mono, enlarged: the live rear picture, and your own car at the edge of the right mirror. The coarse trees are a real limit, see below.*
+*In the game with 0.8.0, BAC Mono, enlarged: the live rear picture, and your own car at the edge of the right mirror. Since 0.9.2 your own car is drawn in its paint instead of reflected. The coarse trees are a real limit, see below.*
 
 ![Centre mirror before and after](docs/centre-mirror.jpg)
 
@@ -12,7 +12,7 @@ Mirrors for Forza Horizon 6's cockpit view that work like mirrors. The side mirr
 
 *Audi RS 3 Sedan, 0.5.0 on the left and 0.6.1 on the right. The weather differs, which also changes the brightness. These pictures also use RenoDX, sharper reflection settings and a free look mod, which are not included.*
 
-> **Status:** seen in the game in 14 cars, 10 of them only with earlier versions. 0.9.0 itself was seen in an Aston Martin Vulcan, Valkyrie and DB7 GT and an Audi R8 V10 GT. The other cars are built the same way and checked by calculation, not looked at one by one. The warning text on the passenger mirror (0.9.0) has not been seen in the game yet.
+> **Status:** seen in the game in 16 cars, 10 of them only with earlier versions. 0.9.0 was seen in an Aston Martin Vulcan, Valkyrie and DB7 GT and an Audi R8 V10 GT, 0.9.1 in an Audi RS 7 and a Jaguar C-X75. **0.9.2 has not been seen in the game yet.** The other cars are built the same way and checked by calculation, not looked at one by one. The warning text on the passenger mirror (0.9.0) has not been seen in the game yet.
 >
 > **Tested on one PC only, with game version 6.498.592.0.** If you try it, please tell me how it goes on yours.
 
@@ -25,11 +25,13 @@ The stock mirrors are screens. One rear camera, which does not include your car,
 
 The driver's eye is not where the game marks the seat. In recordings of six cars it sat straight behind the hub of the steering wheel, about 26 cm above and 56 cm behind it, give or take about 6 cm. Since 0.6.0 every car uses its own steering wheel for this instead of an average.
 
-### Side mirrors: live picture plus reflection (0.8.0)
+### Side mirrors: live picture plus your own car
 
 Up to 0.7.1 the side mirrors showed ray-traced reflections only. In a recording, the same scene was sharp in the centre mirror and blurry in the side mirrors, without the trees and the fence. The game's own settings say why: rays from mirrors stop after 100 m (`MirrorMaxTrackRayDistance`), and a rough sky picture fills the rest.
 
-So since 0.8.0 a thin layer, half a millimetre in front of the glass, shows the part of the game's live rear picture that this mirror would see. The strip where your own door shows is left out, and there the glass still reflects. `side-view.bin` holds the shape and the viewing direction for 1,277 mirrors in 645 cars, worked out by tracing. The live camera sits at the back of the car, so near things are not exactly where a real mirror would show them, and there is a visible line between the two pictures. Tall truck mirrors show a wider view, because the camera picture is not tall enough. The two Subaru Vivios keep the reflection only. `-NoLiveSide` goes back to reflections only.
+So since 0.8.0 a thin layer, half a millimetre in front of the glass, shows the part of the game's live rear picture that this mirror would see. `side-view.bin` holds the shape and the viewing direction for 1,277 mirrors in 645 cars, worked out by tracing. The live camera sits at the back of the car, so near things are not exactly where a real mirror would show them. Tall truck mirrors show a wider view, because the camera picture is not tall enough. The two Subaru Vivios keep the reflection only. `-NoLiveSide` goes back to reflections only.
+
+That live picture never contains your own car. Up to 0.9.1 the layer had a hole there, and the glass reflected your door. But the game drops parts of your car from reflections while you look ahead, so the hole often showed blurred road: a small mirror inside the mirror. Since 0.9.2 the live picture fills the glass, and your car's side is a second thin layer in your car's own paint. Its outline and shading directions were traced for 1,235 mirrors (`flank-view.bin`), and the installer copies the paint from your own game files. It is a still shape: it takes light and paint colour, but it shows no liveries, door gaps or handles, and it does not shift when you move your head.
 
 ### Centre mirror
 
@@ -57,9 +59,9 @@ The game's shared side glass lets 38 to 49% of the light through, with a teal ca
 
 ### Full cabins
 
-In the driver's view the game leaves out parts nobody could see: seats, rear doors, the wall behind the seats. With a free look mod you see the road through those holes. Each car's part list says in which views a part is drawn. This switches the driver's view on for the few parts that close a hole: 410 parts in 284 cars, found by simulating the look back in every car (`cabin-parts.csv`). Small gaps remain in some cars. Up to 0.6.0 the list also named 147 parts that exist only at the showroom detail level, which is never drawn on the road, so an Audi RS 3 Sedan, for example, had no rear seats. 0.6.1 fixes that. Use `-NoCabin` to leave this out.
+In the driver's view the game leaves out parts nobody could see: seats, rear doors, the wall behind the seats. With a free look mod you see the road through those holes. Each car's part list says in which views a part is drawn. This switches the driver's view on for the few parts that close a hole: 818 parts in 420 cars, found by simulating the look back in every car (`cabin-parts.csv`). Since 0.9.2 every view is judged on its own and from two eye heights, which closes narrow slots such as the one under the Jaguar C-X75's rear window. Small gaps remain in some cars. Up to 0.6.0 the list also named 147 parts that exist only at the showroom detail level, which is never drawn on the road, so an Audi RS 3 Sedan, for example, had no rear seats. 0.6.1 fixes that. Use `-NoCabin` to leave this out.
 
-The game refuses a loose part list and shows a plain stand-in car, so versions 0.4.0 and 0.4.1 did not work. Since 0.4.2 each of these cars gets a whole package of its own (about 25 MB per car, about 7 GB for all 284).
+The game refuses a loose part list and shows a plain stand-in car, so versions 0.4.0 and 0.4.1 did not work. Since 0.4.2 each of these cars gets a whole package of its own (about 25 MB per car, about 10 GB for all 420).
 
 ### Why mirrors used to be dark
 
@@ -71,7 +73,7 @@ The game darkens reflections with a baked shadow map, and mirror glass sits deep
 2. Download the zip and unzip it.
 3. Double-click **Install**. Windows may ask whether to run it, because it came from the internet.
 
-It finds the game by itself, or asks you to choose the folder. It takes a few minutes. It uses about 7 GB and stops if less than 5 GB would stay free, so you need about 12 GB free. Without the full cabins it uses about 0.5 GB. It needs nothing beyond what Windows 10 or 11 includes. If Windows restricts scripts on your PC (Smart App Control, or a work or school policy), it stops with a message and changes nothing.
+It finds the game by itself, or asks you to choose the folder. It takes a few minutes. It uses about 10.5 GB. It checks for 12 GB plus 5 GB that stay free, so you need about 17 GB free. Without the full cabins it uses about 0.5 GB. It needs nothing beyond what Windows 10 or 11 includes. If Windows restricts scripts on your PC (Smart App Control, or a work or school policy), it stops with a message and changes nothing.
 
 To remove it, double-click **Uninstall**. **When the game gets an update, uninstall first and install again afterwards**: the cabins are copies of the old version. If the game ever hangs while loading, uninstall.
 
@@ -115,7 +117,7 @@ Nothing original. It builds from **your own** game files and adds new loose file
 - How it runs on other PCs.
 - How sharp the centre mirror can get. The game draws that picture itself, at a low resolution this tool does not change.
 - The eye rule comes from six cars. If another car breaks it, its side mirrors can be a few degrees off.
-- How most cars look. 14 were seen, most with earlier versions.
+- How most cars look. 16 were seen, most with earlier versions.
 - The effect on frame rate.
 - Why the mirrors look softer or smeared in some frames. It shows in recordings made with frame generation on, which is a likely cause but not proven. There is no fix yet.
 - Whether Smart App Control lets the installer start. That was only tried with the restriction switched on by hand.

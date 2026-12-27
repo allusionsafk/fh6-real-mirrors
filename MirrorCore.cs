@@ -138,8 +138,8 @@ public class Rear {
     }
 }
 // Side mirrors. The reflecting glass shows the own car well, but the game reflects scenery only up to 100 m away, without most trees, and smears it. Its live rear
-// picture has the real scenery, sharp. So a thin layer 0.5 mm in front of the glass shows the piece of that picture this mirror would see; it leaves out the strip where
-// the own car shows, and there the reflecting glass stays visible. side-view.bin holds, per mirror, the outline and where to look in the picture (two smooth formulas).
+// picture has the real scenery, sharp. So a thin layer 0.5 mm in front of the glass shows the piece of that picture this mirror would see.
+// side-view.bin holds, per mirror, the outline and where to look in the picture (two smooth formulas).
 public class View : Rear {
     public double Size; public double[] Cu, Cv;
     public static Dictionary<string, View> LoadViews(string file) {
@@ -151,17 +151,36 @@ public class View : Rear {
     }
     public virtual double[] At(double[] ab) { double a = ab[0] / Size, b = ab[1] / Size; var t = new[] { 1, a, b, a * a, a * b, b * b, a * a * a, a * a * b, a * b * b, b * b * b }; double u = 0, v = 0; for (int i = 0; i < 10; i++) { u += Cu[i] * t[i]; v += Cv[i] * t[i]; } return new[] { Math.Max(0.002, Math.Min(0.998, u)), Math.Max(0.004, Math.Min(0.996, v)) }; }
 }
+// The own car's side in a side mirror. That live picture leaves the own car out, and the game reflects its doors and body only now and then: parts vanish from the
+// reflection while the driver looks ahead. Up to 0.9.1 the live picture had a hole there, and the hole often showed blurred road instead of the car. Now the car's side
+// is a second thin layer, in the car's own paint: its outline and the direction every spot of the body faces, as the mirror shows them, worked out by ray tracing
+// (flank-view.bin). The paint itself is copied from the car's own file while installing.
+public class Flank : Rear {
+    public string Part; public int Paint;
+    public static Dictionary<string, Flank> LoadFlanks(string file) {
+        var r = new Dictionary<string, Flank>(); using (var f = new BinaryReader(new GZipStream(File.OpenRead(file), CompressionMode.Decompress), Encoding.UTF8)) {
+            if (f.ReadInt32() != 0x31564652) throw new InvalidDataException("flank-view.bin is damaged"); int n = f.ReadInt32();
+            for (int i = 0; i < n; i++) {
+                string key = Encoding.UTF8.GetString(f.ReadBytes(f.ReadUInt16())), part = Encoding.UTF8.GetString(f.ReadBytes(f.ReadUInt16()));
+                var q = new Flank { Part = part, Paint = f.ReadInt32(), Nx = f.ReadByte(), Ny = f.ReadByte(), Lift = 0.0010 }; Func<V3> v = () => new V3(f.ReadSingle(), f.ReadSingle(), f.ReadSingle());
+                q.C = v(); q.X = v(); q.Y = v(); q.G = v(); q.A0 = f.ReadSingle(); q.A1 = f.ReadSingle(); q.B0 = f.ReadSingle(); q.B1 = f.ReadSingle(); int c = (q.Nx + 1) * (q.Ny + 1);
+                q.S = f.ReadBytes(c).Select(x => x != 0).ToArray(); q.H = Enumerable.Range(0, c).Select(k => f.ReadInt16()).ToArray(); q.N = f.ReadBytes(3 * c).Select(x => (sbyte)x).ToArray(); q.T = f.ReadBytes(f.ReadInt32()); r[key] = q;
+            }
+        } return r;
+    }
+    public bool Covers(double a, double b) { int j = (int)Math.Round((a - A0) / (A1 - A0) * Nx), i = (int)Math.Round((b - B0) / (B1 - B0) * Ny); return i >= 0 && j >= 0 && i <= Ny && j <= Nx && S[i * (Nx + 1) + j]; }
+}
 // The warning that US law asks for on a curved passenger mirror: at the lower edge of the glass, letters 4.8 to 6.4 mm high (49 CFR 571.111, S5.4.2). It is etched, so
 // here it is the same picture made lighter, never a lamp: it goes dark at night like the real one. Plain strokes, no font file.
 public class Etching : View {
     const double High = 0.0050, Pen = 0.00075, Step = 0.0041, Gap = 0.0078; static readonly string[] Lines = { "OBJECTS IN MIRROR ARE", "CLOSER THAN THEY APPEAR" };
     static readonly Dictionary<char, string> Font = new Dictionary<char, string> { { 'A', "00 26 40,1232" }, { 'B', "00 06 36 45 44 33 03,33 42 41 30 00" }, { 'C', "45 36 16 05 01 10 30 41" }, { 'E', "46 06 00 40,0333" }, { 'H', "0006,4046,0343" }, { 'I', "2026" }, { 'J', "46 41 30 10 01" }, { 'L', "06 00 40" }, { 'M', "00 06 23 46 40" }, { 'N', "00 06 40 46" }, { 'O', "10 01 05 16 36 45 41 30 10" }, { 'P', "00 06 36 45 44 33 03" }, { 'R', "00 06 36 45 44 33 03,2340" }, { 'S', "45 36 16 05 04 13 33 42 41 30 10 01" }, { 'T', "0646,2026" }, { 'Y', "06 23 46,2320" } };
-    readonly View on; readonly double right, a0, b0;
+    readonly View on; readonly double right, a0, b0; Flank car;
     double Height(double a, double b) { double x = Math.Max(0, Math.Min(on.Nx - 1e-6, (a - on.A0) / (on.A1 - on.A0) * on.Nx)), y = Math.Max(0, Math.Min(on.Ny - 1e-6, (b - on.B0) / (on.B1 - on.B0) * on.Ny)); int j = (int)x, i = (int)y, w = on.Nx + 1; x -= j; y -= i; return ((on.H[i * w + j] * (1 - x) + on.H[i * w + j + 1] * x) * (1 - y) + (on.H[(i + 1) * w + j] * (1 - x) + on.H[(i + 1) * w + j + 1] * x) * y) * 2e-5; }
-    bool Clear(double a, double b) { int j = (int)Math.Round((a - on.A0) / (on.A1 - on.A0) * on.Nx), i = (int)Math.Round((b - on.B0) / (on.B1 - on.B0) * on.Ny); return i >= 0 && j >= 0 && i <= on.Ny && j <= on.Nx && on.S[i * (on.Nx + 1) + j]; }
+    bool Clear(double a, double b) { int j = (int)Math.Round((a - on.A0) / (on.A1 - on.A0) * on.Nx), i = (int)Math.Round((b - on.B0) / (on.B1 - on.B0) * on.Ny); return i >= 0 && j >= 0 && i <= on.Ny && j <= on.Nx && on.S[i * (on.Nx + 1) + j] && (car == null || !car.Covers(a, b)); }
     // Null when the two lines do not fit on the glass.
-    public static Etching On(View v) {
-        double half = Lines.Max(l => l.Length) * Step / 2, tall = Gap + High, best = 1e9, at = 0, low = 0; const double edge = 0.003; double mid = 0; int all = 0; for (int i = 0; i <= v.Ny; i++) for (int j = 0; j <= v.Nx; j++) if (v.S[i * (v.Nx + 1) + j]) { mid += v.A0 + (v.A1 - v.A0) * j / v.Nx; all++; } if (all == 0) return null; mid /= all; var probe = new Etching(v, 0, 0);
+    public static Etching On(View v, Flank car) {
+        double half = Lines.Max(l => l.Length) * Step / 2, tall = Gap + High, best = 1e9, at = 0, low = 0; const double edge = 0.003; double mid = 0; int all = 0; for (int i = 0; i <= v.Ny; i++) for (int j = 0; j <= v.Nx; j++) if (v.S[i * (v.Nx + 1) + j]) { mid += v.A0 + (v.A1 - v.A0) * j / v.Nx; all++; } if (all == 0) return null; mid /= all; var probe = new Etching(v, 0, 0) { car = car };
         for (double b = v.B0; b + tall + edge < v.B1; b += 0.001) for (double a = v.A0 + half; a <= v.A1 - half; a += 0.001) { double cost = b - v.B0 + 0.12 * Math.Abs(a - mid); if (cost >= best) continue; bool ok = true; for (int k = 0; k <= 12 && ok; k++) { double q = a - half - edge + (2 * half + 2 * edge) * k / 12; for (int r = 0; r <= 3 && ok; r++) ok = probe.Clear(q, b - edge + (tall + 2 * edge) * r / 3); } if (ok) { best = cost; at = a; low = b; } }
         return best > 1e8 ? null : new Etching(v, at, low);
     }
@@ -184,7 +203,7 @@ public class Rim : View {
     }
 }
 public class Result { public string Car, Entry, Mirror, Note; public double Turn, Fov; public byte[] Data; public uint Crc; }
-public class Options { public bool Cabin = true, Glass = true; public HashSet<string> Parts = new HashSet<string>(); public int ViewCount; public void Seen(int n) { Interlocked.Add(ref ViewCount, n); } public void LoadParts(string f, string[] cars) { foreach (var l in File.ReadAllLines(f).Skip(1)) if (l.Length > 0 && (cars == null || cars.Length == 0 || cars.Contains(l.Split(',')[0], StringComparer.OrdinalIgnoreCase))) Parts.Add(l.Trim()); }
+public class Options { public bool Cabin = true, Glass = true; public HashSet<string> Parts = new HashSet<string>(); public Dictionary<string, Flank> Flanks; public int FlankCount; public void Side() { Interlocked.Increment(ref FlankCount); } public int ViewCount; public void Seen(int n) { Interlocked.Add(ref ViewCount, n); } public void LoadParts(string f, string[] cars) { foreach (var l in File.ReadAllLines(f).Skip(1)) if (l.Length > 0 && (cars == null || cars.Length == 0 || cars.Contains(l.Split(',')[0], StringComparer.OrdinalIgnoreCase))) Parts.Add(l.Trim()); }
     public double OuterRadius = 1.4, OuterCarShare = 0.12, OuterPitch = 0, CentreMargin = 4, CentreMaxFov = 40, EyeUp = 0, EyeForward = 0; public float Tint = 1f; public string Seat = "auto"; public HashSet<string> TrueCentre = new HashSet<string>(StringComparer.OrdinalIgnoreCase); public HashSet<string> Digital = new HashSet<string>(StringComparer.OrdinalIgnoreCase); /* cars whose real mirrors in the cabin are camera displays: no pillars or seats in the picture, a brighter and cooler picture, a black rim around the centre one */ public float[] Screen = { 0.86f, 0.92f, 1.0f }; public HashSet<string> Etched = new HashSet<string>(StringComparer.OrdinalIgnoreCase); public float EtchGain = 2.4f; public int EtchCount; public void Etch() { Interlocked.Increment(ref EtchCount); } /* cars whose passenger mirror carries the US warning */ /* trial: real reflecting glass in the centre mirror of these cars */ public Dictionary<string, Rear> Rear; public Dictionary<string, View> Views; public float ViewBright = 0.6f; public float[] Window, Centre; /* side window colour, brightness of the centre mirror's live picture; null = leave alone */ public Dictionary<string, float[]> Light = new Dictionary<string, float[]>();
     // Where the driver's eye is. Not at the seat point: recordings of six cars show it straight behind the hub of the steering wheel, 26 cm above and 56 cm behind it.
     public double EyeAboveHub = 0.262, EyeBehindHub = 0.56;
@@ -291,6 +310,44 @@ public static class Car {
         var box = new[] { lo.X, lo.Y, lo.Z, hi.X, hi.Y, hi.Z }.SelectMany(v => BitConverter.GetBytes((float)v)).ToArray(); int mi = B.FindIndex(x => x.Tag == "Mesh") + k, li = B.FindLastIndex(x => x.Tag == "MatI");
         b = Bundle.Insert(b, new List<Bundle.Extra> { new Bundle.Extra { After = li, Data = Material.Live(mat, bright), Meta = new Dictionary<string, byte[]> { { "Name", Encoding.ASCII.GetBytes("mirrorview" + id) }, { "Id  ", BitConverter.GetBytes(id) } } }, new Bundle.Extra { After = mi, Data = r, Meta = new Dictionary<string, byte[]> { { "BBox", box } } } }); return b;
     }
+    static bool Near0(Mesh m) { return m.Name.Contains("LODS0") || m.Name.Contains("LOD0"); }
+    // Adds the own car's side in front of the live picture: one new mesh and one new material, the car's own paint. The new mesh takes over the record of a mesh of the same
+    // housing with the point layout that paint needs (the housing's own paint where it has some); texture spots, tint and tangents all come from one point of it.
+    static byte[] AddFlank(byte[] b, Flank fl, int glassBone, byte[] paint, byte[] paintName, float[] lit, out string why) {
+        why = ""; var B = Bundle.Read(b); var S = Bones(b, B.First(x => x.Tag == "Skel")); var vb = B.Where(x => x.Tag == "VerB").ToDictionary(x => x.Id, x => x.Off); var ib = B.Single(x => x.Tag == "IndB"); int stride = BitConverter.ToUInt16(b, ib.Off + 8);
+        var P = new List<V3>(); var D = new List<V3>(); var I = new List<int>(); fl.Mesh(P, D, I); if (I.Count < 30) { why = "too small to see"; return null; }
+        var painted = new HashSet<int>(B.Where(x => x.Tag == "MatI" && Encoding.GetEncoding(28591).GetString(b, x.Off, x.Size).IndexOf("\\carpaint.materialbin", StringComparison.OrdinalIgnoreCase) >= 0).Select(x => x.Id));
+        var parts = B.Where(x => x.Tag == "Mesh").ToList(); why = "no part of the housing can carry the paint";
+        foreach (var x in parts.Select(q => new { Blob = q, M = ReadMesh(b, q, vb) }).Where(q => q.M.Mat >= 0 && q.M.Count >= 3 && Near0(q.M) && q.M.N0 >= 0 && q.M.PS == 8 && q.M.NS == 40).OrderBy(q => q.M.Bone == glassBone ? 0 : 1).ThenBy(q => painted.Contains(q.M.Mat) ? 0 : 1).ThenByDescending(q => q.M.Count)) {
+            if (x.M.Bone != glassBone) break; string no; var d = AddFlank(b, B, S, vb, ib, stride, x.Blob, x.M, P, D, I, fl, paint, paintName, lit, out no); if (d != null) { why = x.M.Name; return d; } why = no; }
+        return null;
+    }
+    static byte[] AddFlank(byte[] b, List<Blob> B, List<Skel> S, Dictionary<int, int> vb, Blob ib, int stride, Blob g, Mesh M, List<V3> P, List<V3> D, List<int> I0, Flank fl, byte[] paint, byte[] paintName, float[] lit, out string why) {
+        why = ""; var I = new List<int>(I0); int NS = M.NS, k = B.Where(x => x.Tag == "Mesh").ToList().IndexOf(g);
+        var W = World(S, M.Bone); for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) { double dot = 0; for (int q = 0; q < 3; q++) dot += W[i * 4 + q] * W[j * 4 + q]; if (Math.Abs(dot - (i == j ? 1 : 0)) > 1e-3) { why = "mirror part is scaled"; return null; } }
+        int o = g.Off, nl = BitConverter.ToInt32(b, o + 0x3a), h = o + 0x3e + 4 * nl, ns = BitConverter.ToInt32(b, h + 4), tail = h + 8 + 20 * ns, morph = BitConverter.ToInt32(b, tail), skin = BitConverter.ToInt32(b, tail + 4), v0 = -1, v1 = -1, s1 = 0;
+        for (int q = 0; q < ns; q++) { int slot = BitConverter.ToInt32(b, h + 12 + 20 * q); if (slot == 0) v0 = BitConverter.ToInt32(b, h + 8 + 20 * q); else if (slot == 1) { v1 = BitConverter.ToInt32(b, h + 8 + 20 * q); s1 = BitConverter.ToInt32(b, h + 20 + 20 * q); } else { why = "unexpected extra data on the housing"; return null; } }
+        int c0 = BitConverter.ToInt32(b, vb[v0]), c1 = BitConverter.ToInt32(b, vb[v1]); if (c0 < c1 || stride == 2 && c1 + P.Count > 65000) { why = "too many points"; return null; }
+        Func<int, int> at = i => M.Base + (stride == 4 ? BitConverter.ToInt32(b, ib.Off + 16 + 4 * i) : BitConverter.ToUInt16(b, ib.Off + 16 + 2 * i)); var ids = Enumerable.Range(M.Start, M.Count).Select(at).Distinct().ToArray();
+        Func<int, V3> pos = i => Fwd(new V3(S16(b, M.P0 + i * 8) * M.Sc.X + M.Tr.X, S16(b, M.P0 + i * 8 + 2) * M.Sc.Y + M.Tr.Y, S16(b, M.P0 + i * 8 + 4) * M.Sc.Z + M.Tr.Z), W, 1), nor = i => Fwd(new V3(S16(b, M.P0 + i * 8 + 6), S16(b, M.N0 + i * NS), S16(b, M.N0 + i * NS + 2)), W, 0).Unit;
+        var there = ids.Select(i => Tuple.Create(i, pos(i))).ToArray(); var like = P.Select(p => there.OrderBy(q => (q.Item2 - p).Len).First().Item1).ToArray(); if (P.Select((p, i) => (p - pos(like[i])).Len).Max() > 0.35) { why = "the outline does not fit this mirror"; return null; } int one = like[P.Count / 2];
+        // damage and shake data: the row number is the point number
+        var known = new HashSet<int>(); for (int i = nl / 2; i < nl; i++) known.Add(BitConverter.ToInt32(b, o + 0x3e + 4 * i)); bool moves = morph >= 0 || skin >= 0; if (moves != nl > 0 || nl > 0 && ids.Any(i => !known.Contains(i + s1 / NS))) { why = "unexpected damage data"; return null; }
+        var L = P.Select(p => Back(p - new V3(W[12], W[13], W[14]), W)).ToArray(); V3 lo = new V3(L.Min(p => p.X), L.Min(p => p.Y), L.Min(p => p.Z)), hi = new V3(L.Max(p => p.X), L.Max(p => p.Y), L.Max(p => p.Z)), sc = (hi - lo) * 0.5 + new V3(1e-4, 1e-4, 1e-4), tr = (hi + lo) * 0.5; sc = new V3((float)sc.X, (float)sc.Y, (float)sc.Z); tr = new V3((float)tr.X, (float)tr.Y, (float)tr.Z);
+        var a0 = new List<byte[]>(); var a1 = new List<byte[]>(); for (int i = 0; i < P.Count; i++) { var n = Back(D[i], W).Unit; var a = new byte[8]; W16(a, 0, (L[i].X - tr.X) / sc.X); W16(a, 2, (L[i].Y - tr.Y) / sc.Y); W16(a, 4, (L[i].Z - tr.Z) / sc.Z); W16(a, 6, n.X); a0.Add(a); a = new byte[NS]; Array.Copy(b, M.N0 + one * NS, a, 0, NS); W16(a, 0, n.Y); W16(a, 2, n.Z); a1.Add(a); }
+        double turn = 0; for (int t = M.Start; t + 2 < M.Start + M.Count; t += 3) turn += (pos(at(t + 1)) - pos(at(t))).Cross(pos(at(t + 2)) - pos(at(t))).Dot(nor(at(t)) + nor(at(t + 1)) + nor(at(t + 2)));
+        double mine = 0; for (int t = 0; t < I.Count; t += 3) mine += (P[I[t + 1]] - P[I[t]]).Cross(P[I[t + 2]] - P[I[t]]).Dot(fl.G); if (turn * mine < 0) for (int t = 0; t < I.Count; t += 3) { int q = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = q; }
+        int first = c1, nv = P.Count; var list = moves ? Enumerable.Range(first, nv).Concat(Enumerable.Range(first, nv)).SelectMany(BitConverter.GetBytes).ToArray() : new byte[0]; var r = new byte[0x3e + list.Length + (o + g.Size - h)]; Array.Copy(b, o, r, 0, 0x3a); Bundle.Put(r, 0x3a, list.Length / 4); list.CopyTo(r, 0x3e); int rh = 0x3e + list.Length; Array.Copy(b, h, r, rh, o + g.Size - h);
+        int id = B.Where(x => x.Tag == "MatI").Max(x => x.Id) + 1; r[2] = (byte)id; r[3] = (byte)(id >> 8); Bundle.Put(r, 0x22, BitConverter.ToInt32(b, ib.Off)); Bundle.Put(r, 0x26, 0); Bundle.Put(r, 0x2a, I.Count); Bundle.Put(r, 0x2e, I.Count / 3); Array.Copy(BitConverter.GetBytes((float)(nv / (I.Count / 3.0))), 0, r, 0x32, 4); Bundle.Put(r, 0x36, nv);
+        for (int q = 0; q < ns; q++) Bundle.Put(r, rh + 20 + 20 * q, BitConverter.ToInt32(r, rh + 12 + 20 * q) == 0 ? (c0 - c1) * 8 : 0);
+        Action<int, double> f = (p, v) => Array.Copy(BitConverter.GetBytes((float)v), 0, r, p, 4); if (lit != null) { f(r.Length - 80, lit[0]); f(r.Length - 76, 0); f(r.Length - 72, lit[1]); f(r.Length - 68, 0); } /* out of the housing's baked shadow */ f(r.Length - 32, sc.X); f(r.Length - 28, sc.Y); f(r.Length - 24, sc.Z); f(r.Length - 16, tr.X); f(r.Length - 12, tr.Y); f(r.Length - 8, tr.Z);
+        Action<string, int, List<byte[]>> grow = (tag, bid, add) => { var z = Bundle.Read(b).Single(x => x.Tag == tag && x.Id == bid); b = Bundle.Replace(b, x => x.Tag == tag && x.Id == bid, Tail(b, z, add, BitConverter.ToUInt16(b, z.Off + 8))); };
+        foreach (var it in new[] { Tuple.Create("MBuf", morph), Tuple.Create("Skin", skin) }) if (it.Item2 >= 0) { var z = Bundle.Read(b).Single(x => x.Tag == it.Item1 && x.Id == it.Item2); int st = BitConverter.ToUInt16(b, z.Off + 8); if (BitConverter.ToInt32(b, z.Off) != c1) { why = "unexpected damage data"; return null; } var from = b; int z0 = z.Off + 16; grow(it.Item1, it.Item2, like.Select(i => { var a = new byte[st]; Array.Copy(from, z0 + (i + s1 / NS) * st, a, 0, st); return a; }).ToList()); }
+        grow("IndB", ib.Id, new List<byte[]>(I.Select(i => stride == 4 ? BitConverter.GetBytes(first + i) : BitConverter.GetBytes((ushort)(first + i))))); grow("VerB", v0, a0); grow("VerB", v1, a1);
+        B = Bundle.Read(b); var modl = B.Single(x => x.Tag == "Modl"); foreach (int q in new[] { 0, 6 }) { int n = BitConverter.ToUInt16(b, modl.Off + q) + 1; b[modl.Off + q] = (byte)n; b[modl.Off + q + 1] = (byte)(n >> 8); }
+        var box = new[] { lo.X, lo.Y, lo.Z, hi.X, hi.Y, hi.Z }.SelectMany(v => BitConverter.GetBytes((float)v)).ToArray(); int mi = B.FindIndex(x => x.Tag == "Mesh") + k, li = B.FindLastIndex(x => x.Tag == "MatI");
+        return Bundle.Insert(b, new List<Bundle.Extra> { new Bundle.Extra { After = li, Data = paint, Meta = new Dictionary<string, byte[]> { { "Name", paintName }, { "Id  ", BitConverter.GetBytes(id) } } }, new Bundle.Extra { After = mi, Data = r, Meta = new Dictionary<string, byte[]> { { "BBox", box } } } });
+    }
     // Camera displays in the cabin: own-lit picture, and a black rim around a wide one (the centre mirror).
     static byte[] Screens(byte[] b, HashSet<int> mats, float[] rgb, out string why) {
         why = ""; var stock = new Dictionary<int, byte[]>(); foreach (int id in mats) { var x = Bundle.Read(b).Single(q => q.Tag == "MatI" && q.Id == id); var old = new byte[x.Size]; Array.Copy(b, x.Off, old, 0, x.Size); stock[id] = old; b = Bundle.Replace(b, q => q.Tag == "MatI" && q.Id == id, Material.Display(old, rgb)); }
@@ -356,7 +413,10 @@ public static class Car {
                 // The game darkens reflections by a baked shadow map. Mirror glass sits deep in its housing, so it would show only 5-50 % of the light.
                 // Third texture coordinate = that map. Four numbers per mesh (x offset, x scale, y offset, y scale): scale 0 puts all of the glass on one lit point.
                 foreach (var x in B.Where(q => q.Tag == "Mesh" && mats.Contains(BitConverter.ToInt16(b, q.Off + 2)))) { int at = x.Off + x.Size - 32 - 80 + 32; var to = new[] { lit[0], 0f, lit[1], 0f }; for (int k = 0; k < 4; k++) Array.Copy(BitConverter.GetBytes(to[k]), 0, b, at + 4 * k, 4); }
-                if (opt.Views != null && changed && near) for (int k = B.Count(q => q.Tag == "Mesh") - 1; k >= 0; k--) { View sv; if (!opt.Views.TryGetValue((car + "/" + e.FullName).ToLowerInvariant() + "#" + k, out sv)) continue; string say; var d = AddView(b, k, sv, stock, opt.ViewBright, out say); if (d != null) { b = d; opt.Seen(1); Etching text; if (opt.Etched.Contains(car) && side == "LF" && sv.C.X > 0.3 && (text = Etching.On(sv)) != null) { string no; var t = AddView(b, k, text, stock, opt.ViewBright * opt.EtchGain, out no); if (t != null) { b = t; opt.Etch(); } else res.Add(new Result { Car = car, Entry = e.FullName, Mirror = "", Note = "no warning text: " + no }); } } else res.Add(new Result { Car = car, Entry = e.FullName, Mirror = "", Note = "side mirror without the live picture: " + say }); }
+                var bones = all.Select(q => q.Bone).ToArray(); string stem = (car + "/" + e.FullName).ToLowerInvariant() + "#"; Func<int, Flank> own = i => { Flank q; return opt.Flanks != null && opt.Flanks.TryGetValue(stem + i, out q) ? q : null; }; var shown = new List<int>();
+                if (opt.Views != null && changed && near) for (int k = B.Count(q => q.Tag == "Mesh") - 1; k >= 0; k--) { View sv; if (!opt.Views.TryGetValue((car + "/" + e.FullName).ToLowerInvariant() + "#" + k, out sv)) continue; string say; var d = AddView(b, k, sv, stock, opt.ViewBright, out say); if (d != null) { b = d; opt.Seen(1); shown.Add(k); Etching text; if (opt.Etched.Contains(car) && side == "LF" && sv.C.X > 0.3 && (text = Etching.On(sv, own(k))) != null) { string no; var t = AddView(b, k, text, stock, opt.ViewBright * opt.EtchGain, out no); if (t != null) { b = t; opt.Etch(); } else res.Add(new Result { Car = car, Entry = e.FullName, Mirror = "", Note = "no warning text: " + no }); } } else res.Add(new Result { Car = car, Entry = e.FullName, Mirror = "", Note = "side mirror without the live picture: " + say }); }
+                foreach (int k in shown) { var fl = own(k); if (fl == null) continue; string say = "its paint was not found"; byte[] d = null; var from = z.GetEntry(fl.Part); if (from != null) { var pb = Get(from); var pm = Bundle.Read(pb).FirstOrDefault(q => q.Tag == "MatI" && q.Id == fl.Paint); if (pm != null) { var raw = new byte[pm.Size]; Array.Copy(pb, pm.Off, raw, 0, pm.Size); d = AddFlank(b, fl, bones[k], raw, pm.Meta["Name"], lit, out say); } }
+                    if (d != null) { b = d; opt.Side(); } else res.Add(new Result { Car = car, Entry = e.FullName, Mirror = "", Note = "side mirror without the car's own side: " + say }); }
                 res.Add(new Result { Car = car, Entry = e.FullName, Mirror = string.Join("+", names), Note = why, Turn = turnMax, Fov = fovMax, Data = changed && near ? b : null });
             }
         }
